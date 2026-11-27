@@ -1,5 +1,15 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  async redirects() {
+    return [
+      {
+        // Bundle slug was 80+ chars; product renamed in admin to the short slug
+        source: "/product/og-bundle-turkish-hazelnut-50gms-french-vanilla-50gms-original-classic-50-gms",
+        destination: "/product/instant-coffee-combo-pack-of-3",
+        permanent: true,
+      },
+    ];
+  },
     images: {
     remotePatterns: [
       {

@@ -6,7 +6,7 @@ import ProductsUnavailable from "@/components/ProductsUnavailable";
 import { getProducts } from "@/lib/api/products";
 
 export const metadata = {
-  title: "Shop Coffee Online — Flavoured Instant Coffee",
+  title: "Shop Flavoured Instant Coffee Online",
   description:
     "Buy Caffia 100% Arabica flavoured instant coffee online — Turkish Hazelnut, French Vanilla, Original Classic and more. Delivered across India.",
   alternates: { canonical: "/product" },
@@ -24,7 +24,7 @@ async function ProductsPage() {
       <div className="mt-8 flex flex-col justify-between gap-4 border-b border-latte pb-8 md:flex-row md:items-end">
         <div>
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-caramel">Shop</p>
-          <h1 className="font-heading text-4xl text-espresso md:text-5xl">All coffee</h1>
+          <h1 className="font-heading text-4xl text-espresso md:text-5xl">Shop Flavoured Instant Coffee</h1>
           <p className="mt-3 max-w-xl text-roast">
             Freshly roasted blends and instant coffees — pick your perfect cup.
           </p>

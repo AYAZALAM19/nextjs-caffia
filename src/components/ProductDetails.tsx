@@ -61,14 +61,6 @@ export default function ProductDetail({ productdetails }: ProductDetailsProps) {
           </h1>
           
           <div className="bg-red-50 flex items-center gap-3 rounded-md px-3 py-2 w-fit">
-            <div className="flex items-center gap-2">
-              <div className="flex text-caffia text-base">★★★★★</div>
-              <span className="font-bold text-sm text-red-950">4.9</span>
-              <span className="text-sm font-semibold text-caffia underline cursor-pointer">
-                (245 reviews)
-              </span>
-            </div>
-            <div className="h-5 w-px bg-Greytext"></div>
             <div className="text-sm italic text-caffia capitalize">
               {productdetails.category}
             </div>
@@ -153,7 +145,7 @@ export default function ProductDetail({ productdetails }: ProductDetailsProps) {
             {/* Free shipping */}
             <div className="flex items-center gap-1 lg:gap-2 whitespace-nowrap">
               <Truck className="h-8 w-h-8 text-white fill-Greytext" />
-              <span>Free shipping over $50</span>
+              <span>Delivery across India</span>
             </div>
 
             {/* Direct trade */}

@@ -1,3 +1,11 @@
+import type { Metadata } from "next";
+
+// Login / register have no search value
+export const metadata: Metadata = {
+  title: "Login",
+  robots: { index: false, follow: false },
+};
+
 export default function AuthLayout({children,}:{
     children: React.ReactNode;
 }){

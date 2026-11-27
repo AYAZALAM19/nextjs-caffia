@@ -16,7 +16,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const { data } = await getProducts();
   const productPages: MetadataRoute.Sitemap = data
-    .filter((p) => p.slug && p.isActive !== false)
+    // Mixed-case slugs 301 to lowercase in middleware, so only list the final URL
+    .filter((p) => p.slug && p.slug === p.slug.toLowerCase() && p.isActive !== false)
     .map((p) => ({
       url: absoluteUrl(`/product/${p.slug}`),
       changeFrequency: "weekly",

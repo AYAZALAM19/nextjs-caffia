@@ -9,9 +9,9 @@ import { getProducts } from "@/lib/api/products";
 import { ProductResponse } from "@/lib/types/product";
 
 export const metadata = {
-  title: "Coffee Menu",
+  title: "Coffee Menu – Hot & Cold Instant Coffee Drinks",
   alternates: { canonical: "/menu" },
-  description: "Browse the full Caffia coffee menu — signature blends and instant coffees, crafted with care.",
+  description: "Browse the Caffia coffee menu: French Vanilla, Turkish Hazelnut, Original Classic and Extra Strong instant coffee for hot and cold drinks.",
 };
 
 // Group products by category, keeping the order the API returns them in

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Instagram, Facebook, Youtube, Twitter, Mail, Phone, MapPin } from "lucide-react"
 import { site } from '@/lib/site'
+import FooterAccountLinks from './FooterAccountLinks'
 
 const columns = [
   {
@@ -10,7 +11,6 @@ const columns = [
     links: [
       { name: "Shop Coffee", href: "/product" },
       { name: "Menu", href: "/menu" },
-      { name: "Blog", href: "/blog" },
     ],
   },
   {
@@ -23,8 +23,8 @@ const columns = [
   {
     title: "Account",
     links: [
-      { name: "My Profile", href: "/profile" },
-      { name: "My Orders", href: "/profile/orders" },
+      // Profile / orders links are added client-side only for logged-in users (FooterAccountLinks),
+      // so crawlers and guests don't hit redirects to /login
       { name: "Cart", href: "/cart" },
     ],
   },
@@ -83,6 +83,7 @@ function Footer() {
                     </Link>
                   </li>
                 ))}
+                {col.title === "Account" && <FooterAccountLinks />}
               </ul>
             </div>
           ))}

@@ -9,6 +9,8 @@ import { ProductDetailsResponse } from "@/lib/types/product";
 import { absoluteUrl, site } from "@/lib/site";
 import { getProductContent } from "@/lib/product-seo";
 import ProductContent from "@/components/ProductContent";
+import CoffeeCard from "@/components/CoffeeCard";
+import { getProducts } from "@/lib/api/products";
 
 interface ProductsPageProps {
   params: Promise<{ slug: string }>
@@ -131,18 +133,37 @@ function productJsonLd(product: ProductDetailsResponse, slug: string) {
 
 export default async function ProductsPage({ params }: ProductsPageProps) {
   const { slug } = await params;
-  const productData = await getProduct(slug);
+  const [productData, { data: allProducts }] = await Promise.all([getProduct(slug), getProducts()]);
+  // Other flavours, for internal linking; mixed-case slugs are legacy duplicates that redirect
+  const related = allProducts
+    .filter((p) => p.slug !== productData.slug && p.slug === p.slug.toLowerCase() && p.isActive !== false)
+    .slice(0, 4);
 
   return (
     <>
       <JsonLd data={productJsonLd(productData, slug)} />
       <div className="page-container pt-6">
-        <Breadcrumb separator={<ChevronRight size={14} />}
-          capitalizeLinks />
+        <Breadcrumb
+          separator={<ChevronRight size={14} />}
+          items={[
+            { label: "Shop", href: "/product" },
+            { label: productData.name, href: `/product/${slug}` },
+          ]}
+        />
         <ProductDetail productdetails={productData} />
       </div>
       <ProductContent name={productData.name} content={getProductContent(slug)} />
       <BrewingGuide />
+      {related.length > 0 && (
+        <section className="page-container py-16" aria-labelledby="related-heading">
+          <h2 id="related-heading" className="mb-8 font-heading text-3xl text-espresso">You may also like</h2>
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            {related.map((product) => (
+              <CoffeeCard key={product.id} product={product} />
+            ))}
+          </div>
+        </section>
+      )}
     </>
   )
 }

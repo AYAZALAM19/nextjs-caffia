@@ -21,51 +21,37 @@ export interface ProductContent {
 }
 
 export const productContent: Record<string, ProductContent> = {
+  // 50g and 100g live on one page per flavour (variants). Mixed-case legacy slugs 301 here.
   "french-vanilla": {
-    title: "French Vanilla Instant Coffee 100g Jar",
+    title: "French Vanilla Instant Coffee – 100% Arabica",
     description:
-      "Caffia French Vanilla freeze-dried instant coffee, 100% Arabica, 100g jar. Smooth medium roast with vanilla notes for cafe-style hot or cold coffee at home.",
+      "Smooth French Vanilla instant coffee made from 100% Arabica, freeze dried. Make cafe-style hot or cold coffee at home in seconds. 50g and 100g.",
     // TODO: taste, howToMake, ingredients, faq — waiting for product details from the team
   },
-  "French-vanilla": {
-    title: "French Vanilla Instant Coffee 50g Pack",
-    description:
-      "Try Caffia French Vanilla in a 50g pack: freeze-dried 100% Arabica instant coffee with a smooth vanilla finish. Ready in seconds, hot or iced.",
-  },
   "turkish-hazelnut": {
-    title: "Turkish Hazelnut Instant Coffee 50g Pack",
+    title: "Turkish Hazelnut Instant Coffee – 100% Arabica",
     description:
-      "Caffia Turkish Hazelnut instant coffee, 50g. Freeze-dried 100% Arabica with a nutty hazelnut aroma. Make cafe-style hot or cold coffee at home in seconds.",
-  },
-  "Turkish-Hazelnut": {
-    title: "Turkish Hazelnut Instant Coffee 100g Jar",
-    description:
-      "Caffia Turkish Hazelnut 100g jar: freeze-dried 100% Arabica instant coffee, smooth medium roast with rich hazelnut flavour. For hot coffee, cold coffee and lattes.",
+      "Turkish Hazelnut instant coffee from Caffia: freeze-dried 100% Arabica with a nutty hazelnut aroma. Hot or cold coffee in seconds. 50g and 100g.",
   },
   "original-classic": {
-    title: "Original Classic Instant Coffee 100g Jar",
+    title: "Original Classic Instant Coffee – Medium Roast",
     description:
-      "Caffia Original Classic instant coffee in a 100g jar that makes about 50 cups. Smooth medium roast for hot coffee, cold coffee, cappuccino and latte.",
-  },
-  "Original-Classic": {
-    title: "Original Classic Instant Coffee 50g Pack",
-    description:
-      "Caffia Original Classic 50g: 100% Arabica instant coffee powder with a rich, smooth taste. Make black coffee, cappuccino or latte at home in seconds.",
+      "Caffia Original Classic: smooth medium roast instant coffee for black coffee, cold coffee, cappuccino and latte at home. Available in 50g and 100g.",
   },
   "agglo-classic": {
     title: "Agglo Classic Arabica Instant Coffee",
     description:
-      "Caffia Agglo Classic: premium Arabica blend, 100% pure instant coffee. Medium roast, no added flavours, smooth and rich for hot or cold coffee. 50g & 100g.",
+      "Caffia Agglo Classic: premium Arabica blend, 100% pure coffee. Medium roast with no added flavours, smooth and rich hot or cold. 50g and 100g.",
   },
   "extra-strong": {
     title: "Extra Strong Instant Coffee with Chicory",
     description:
-      "Caffia Extra Strong instant coffee: a bold South blend of 70% coffee and 30% chicory. Our strongest cup, in 50g and 100g packs.",
+      "Caffia Extra Strong: our boldest instant coffee, a South blend of 70% coffee and 30% chicory for a strong, full-bodied cup. 50g and 100g packs.",
   },
-  "og-bundle-turkish-hazelnut-50gms-french-vanilla-50gms-original-classic-50-gms": {
-    title: "Instant Coffee Combo: 3 Flavours x 50g",
+  "instant-coffee-combo-pack-of-3": {
+    title: "Instant Coffee Combo – Pack of 3 Flavours (50g)",
     description:
-      "Caffia combo pack of 3: Original Classic, Turkish Hazelnut and French Vanilla, 50g each (about 75 cups). 100% Arabica instant coffee, hot or cold.",
+      "Caffia combo of 3: Original Classic, Turkish Hazelnut and French Vanilla, 50g each (about 75 cups). Try every flavour, hot or cold. Great for gifting.",
   },
 };
 

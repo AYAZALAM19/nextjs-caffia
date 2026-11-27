@@ -24,9 +24,13 @@ export default function Hero() {
           </span>
 
           <h1 className="mt-6 font-heading text-[2.6rem] leading-[1.05] text-espresso sm:text-5xl lg:text-[4.25rem] lg-short:mt-4 lg-short:text-[3.25rem]">
-            Every sip tells <br className="hidden sm:block" />
-            a <em className="font-normal italic text-caffia">story</em> worth savouring.
+            Premium instant coffee, <br className="hidden sm:block" />
+            <em className="font-normal italic text-caffia">cafe-style</em> at home.
           </h1>
+
+          <p className="mt-4 font-heading text-xl italic text-caffia md:text-2xl">
+            Every sip tells a story worth savouring.
+          </p>
 
           <p className="mt-6 max-w-lg text-base leading-relaxed text-roast md:text-lg lg-short:mt-4 lg-short:text-base">
             Carefully selected beans, roasted in small batches and delivered from farm to your

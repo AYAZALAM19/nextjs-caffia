@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/sonner";
 import Providers from "./providers";
 import "./globals.css";
 import type { Metadata } from "next";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import JsonLd from "@/components/seo/JsonLd";
 import { site, absoluteUrl } from "@/lib/site";
 
@@ -55,7 +56,7 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: site.title,
     description: site.description,
-    images: [{ url: site.ogImage, width: 2060, height: 720, alt: "Caffia instant coffee" }],
+    images: [{ url: site.ogImage, width: 2060, height: 720, alt: "Caffia Coffee premium instant coffee range" }],
   },
   twitter: {
     card: "summary_large_image",
@@ -72,8 +73,13 @@ const organizationJsonLd = [
     "@type": "Organization",
     "@id": `${site.url}/#organization`,
     name: site.name,
+    alternateName: site.alternateName,
     url: site.url,
-    logo: absoluteUrl("/assets/images/caffia.png"),
+    logo: {
+      "@type": "ImageObject",
+      url: absoluteUrl("/assets/images/caffia.png"),
+    },
+    image: absoluteUrl("/assets/images/caffia.png"),
     email: site.email,
     telephone: site.phone,
     sameAs: Object.values(site.social).filter(Boolean),
@@ -83,6 +89,7 @@ const organizationJsonLd = [
     "@type": "WebSite",
     "@id": `${site.url}/#website`,
     name: site.name,
+    alternateName: site.alternateName,
     url: site.url,
     publisher: { "@id": `${site.url}/#organization` },
   },
@@ -122,6 +129,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Footer />
         </Providers>
       </body>
+      {/* GA4 — only loads when NEXT_PUBLIC_GA_ID (e.g. G-XXXXXXXXXX) is set for the environment */}
+      {process.env.NEXT_PUBLIC_GA_ID && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />}
     </html>
   );
 }

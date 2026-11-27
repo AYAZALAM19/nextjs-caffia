@@ -35,7 +35,7 @@ export default function ProductDetail({ productdetails }: ProductDetailsProps) {
                   <Image
                     key={i}
                     src={img}
-                    alt={`Thumbnail ${i + 1}`}
+                    alt={`${productdetails.name} instant coffee by Caffia – photo ${i + 1}`}
                     width={100}
                     height={100}
                     onClick={() => setMainImage(img)}
@@ -49,7 +49,7 @@ export default function ProductDetail({ productdetails }: ProductDetailsProps) {
               width={400}
               height={600}
               className="rounded-3xl border mx-auto shadow-md h-40 lg:h-80 w-auto object-cover"
-              alt={productdetails.name}
+              alt={`${productdetails.name} instant coffee by Caffia Coffee`}
             />
           </div>
         </div>

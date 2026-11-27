@@ -17,7 +17,7 @@ function CoffeeCard({ product }: ProductCardProps) {
       <Link href={`/product/${product.slug}`} className="relative block aspect-square overflow-hidden bg-crema">
         <Image
           src={product.imageUrl}
-          alt={product.name}
+          alt={`${product.name} instant coffee by Caffia`}
           fill
           sizes="(min-width: 1024px) 25vw, 50vw"
           className="object-cover transition-transform duration-700 group-hover:scale-105"

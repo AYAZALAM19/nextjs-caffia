@@ -7,6 +7,8 @@ import { BrewingGuide } from "@/components/landing/BrewingGuide";
 import JsonLd from "@/components/seo/JsonLd";
 import { ProductDetailsResponse } from "@/lib/types/product";
 import { absoluteUrl, site } from "@/lib/site";
+import { getProductContent } from "@/lib/product-seo";
+import ProductContent from "@/components/ProductContent";
 
 interface ProductsPageProps {
   params: Promise<{ slug: string }>
@@ -39,25 +41,33 @@ export async function generateMetadata({ params }: ProductsPageProps): Promise<M
   const prices = product.variants.filter((v) => v.isActive).map((v) => Number(v.price));
   const fromPrice = prices.length ? Math.min(...prices) : null;
 
+  const content = getProductContent(slug);
+  // Pack sizes make otherwise-identical 50g / 100g product pages distinguishable
+  const weights = [...new Set(product.variants.filter((v) => v.isActive).map((v) => `${v.weightGrams}g`))].join(" & ");
+
   const description =
+    content?.description ||
     summarize(product.description) ||
-    `Buy ${product.name} by Caffia online${fromPrice ? ` from ₹${fromPrice}` : ""}. 100% Arabica, delivered across India.`;
+    `Buy ${product.name} by Caffia online${fromPrice ? ` from ₹${fromPrice}` : ""}. Delivered across India.`;
   const image = product.images?.[0] || product.imageUrl;
+  const title =
+    content?.title ||
+    [product.name, /coffee/i.test(product.name) ? "" : "Instant Coffee", weights].filter(Boolean).join(" ");
 
   return {
-    title: `${product.name} ${/instant/i.test(product.category ?? "") ? "Instant Coffee" : "Coffee"}`,
+    title,
     description,
     alternates: { canonical: `/product/${slug}` },
     openGraph: {
       type: "website",
       url: `/product/${slug}`,
-      title: `${product.name} | ${site.name}`,
+      title: `${title} | ${site.name}`,
       description,
       images: image ? [{ url: image, alt: product.name }] : undefined,
     },
     twitter: {
       card: "summary_large_image",
-      title: `${product.name} | ${site.name}`,
+      title: `${title} | ${site.name}`,
       description,
       images: image ? [image] : undefined,
     },
@@ -69,12 +79,27 @@ function productJsonLd(product: ProductDetailsResponse, slug: string) {
   const variants = product.variants.filter((v) => v.isActive);
   const images = [...new Set([product.imageUrl, ...(product.images ?? [])].filter(Boolean))];
 
+  const faq = getProductContent(slug)?.faq;
+
   return [
+    ...(faq?.length
+      ? [
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: faq.map((f) => ({
+              "@type": "Question",
+              name: f.q,
+              acceptedAnswer: { "@type": "Answer", text: f.a },
+            })),
+          },
+        ]
+      : []),
     {
       "@context": "https://schema.org",
       "@type": "Product",
       name: product.name,
-      description: summarize(product.description, 5000) || undefined,
+      description: getProductContent(slug)?.description || summarize(product.description, 5000) || undefined,
       image: images,
       url,
       category: product.category,
@@ -116,6 +141,7 @@ export default async function ProductsPage({ params }: ProductsPageProps) {
           capitalizeLinks />
         <ProductDetail productdetails={productData} />
       </div>
+      <ProductContent name={productData.name} content={getProductContent(slug)} />
       <BrewingGuide />
     </>
   )

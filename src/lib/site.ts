@@ -3,13 +3,15 @@
 // trust a brand more when its facts don't contradict each other.
 export const site = {
   name: "Caffia",
+  // Other names people search for — used as Organization/WebSite alternateName
+  alternateName: ["Caffia Coffee", "CAFFIA"],
   url: "https://caffia.in",
-  title: "Buy Premium Instant Coffee Online in India | Caffia",
+  title: "Caffia Coffee | Premium Instant Coffee Online in India",
   description:
-    "Explore Caffia's range of instant coffee, including Original Classic, Turkish Hazelnut, French Vanilla and Extra Strong. Discover your favourite coffee and order online.",  
+    "Caffia Coffee: premium instant coffee in French Vanilla, Turkish Hazelnut, Original Classic & Extra Strong. Cafe-style coffee in seconds. Shop online in India.",
   ogImage: "/assets/images/home-banner/Home_Banner_1.jpg",
   phone: "+91-99875-45874",
-  email: "salescaffia.co@gmail.comm",
+  email: "salescaffia.co@gmail.com",
   address: {
     streetAddress: "MG Road",
     addressLocality: "Pune",

@@ -18,6 +18,7 @@ const columns = [
     links: [
       { name: "About Us", href: "/about" },
       { name: "Contact", href: "/contact" },
+      { name: "Returns & Refunds", href: "/returns-policy" },
     ],
   },
   {

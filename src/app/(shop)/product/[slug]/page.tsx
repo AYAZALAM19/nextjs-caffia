@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ChevronRight } from 'lucide-react'
 import ProductDetail from "@/components/ProductDetails";
 import Breadcrumb from "@/components/layout/Breadcrumb";
 import { BrewingGuide } from "@/components/landing/BrewingGuide";
 import JsonLd from "@/components/seo/JsonLd";
 import { ProductDetailsResponse } from "@/lib/types/product";
-import { absoluteUrl, site } from "@/lib/site";
+import { absoluteUrl, merchantReturnPolicy, site } from "@/lib/site";
 import { getProductContent } from "@/lib/product-seo";
 import ProductContent from "@/components/ProductContent";
 import CoffeeCard from "@/components/CoffeeCard";
@@ -15,6 +15,15 @@ import { getProducts } from "@/lib/api/products";
 interface ProductsPageProps {
   params: Promise<{ slug: string }>
 };
+
+// Old product URLs. Only redirected once the old product is gone/inactive in the backend,
+// so deploying this before or after the admin cleanup is safe either way.
+const legacySlugs: Record<string, string> = {
+  "og-bundle-turkish-hazelnut-50gms-french-vanilla-50gms-original-classic-50-gms": "instant-coffee-combo-pack-of-3",
+};
+
+// One URL per product: canonical is always the lowercase slug
+const canonicalSlug = (slug: string) => slug.toLowerCase();
 
 // Called by both generateMetadata and the page; Next memoizes the identical fetch per request
 export async function getProduct(slug: string): Promise<ProductDetailsResponse> {
@@ -26,6 +35,9 @@ export async function getProduct(slug: string): Promise<ProductDetailsResponse> 
     cache: 'no-store'
   });
   if (!res.ok) {
+    // e.g. /product/French-vanilla after its 50g variant was merged into french-vanilla
+    if (res.status === 404 && legacySlugs[slug]) permanentRedirect(`/product/${legacySlugs[slug]}`);
+    if (res.status === 404 && slug !== canonicalSlug(slug)) permanentRedirect(`/product/${canonicalSlug(slug)}`);
     notFound();
   }
   return res.json();
@@ -59,10 +71,10 @@ export async function generateMetadata({ params }: ProductsPageProps): Promise<M
   return {
     title,
     description,
-    alternates: { canonical: `/product/${slug}` },
+    alternates: { canonical: `/product/${canonicalSlug(slug)}` },
     openGraph: {
       type: "website",
-      url: `/product/${slug}`,
+      url: `/product/${canonicalSlug(slug)}`,
       title: `${title} | ${site.name}`,
       description,
       images: image ? [{ url: image, alt: product.name }] : undefined,
@@ -77,7 +89,7 @@ export async function generateMetadata({ params }: ProductsPageProps): Promise<M
 }
 
 function productJsonLd(product: ProductDetailsResponse, slug: string) {
-  const url = absoluteUrl(`/product/${slug}`);
+  const url = absoluteUrl(`/product/${canonicalSlug(slug)}`);
   const variants = product.variants.filter((v) => v.isActive);
   const images = [...new Set([product.imageUrl, ...(product.images ?? [])].filter(Boolean))];
 
@@ -117,6 +129,7 @@ function productJsonLd(product: ProductDetailsResponse, slug: string) {
         itemCondition: "https://schema.org/NewCondition",
         url,
         seller: { "@id": `${site.url}/#organization` },
+        hasMerchantReturnPolicy: merchantReturnPolicy,
       })),
     },
     {

@@ -8,7 +8,7 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import JsonLd from "@/components/seo/JsonLd";
-import { site, absoluteUrl } from "@/lib/site";
+import { site, absoluteUrl, merchantReturnPolicy } from "@/lib/site";
 
 // Serif for headings — gives the roastery / premium feel
 const fraunces = Fraunces({
@@ -83,6 +83,7 @@ const organizationJsonLd = [
     email: site.email,
     telephone: site.phone,
     sameAs: Object.values(site.social).filter(Boolean),
+    hasMerchantReturnPolicy: merchantReturnPolicy,
   },
   {
     "@context": "https://schema.org",

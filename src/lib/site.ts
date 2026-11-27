@@ -29,3 +29,12 @@ export const site = {
 } as const;
 
 export const absoluteUrl = (path = "/") => new URL(path, site.url).toString();
+
+// Food products are non-returnable (damaged/incorrect items get a discount code, not a return).
+// Full text: /returns-policy. Used as hasMerchantReturnPolicy in Organization and Offer schema.
+export const merchantReturnPolicy = {
+  "@type": "MerchantReturnPolicy",
+  applicableCountry: "IN",
+  returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+  merchantReturnLink: absoluteUrl("/returns-policy"),
+} as const;

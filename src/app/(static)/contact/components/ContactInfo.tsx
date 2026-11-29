@@ -16,7 +16,7 @@ export default function ContactInfo() {
           </div>
           <div>
             <p className="font-medium text-gray-900">Email us</p>
-            <p className="text-sm text-gray-600">hello@coffeeo.in</p>
+            <p className="text-sm text-gray-600">hellocaffia@gmail.com</p>
             <p className="text-xs text-gray-400">We reply within 24 hours.</p>
           </div>
         </div>
@@ -28,7 +28,7 @@ export default function ContactInfo() {
           </div>
           <div>
             <p className="font-medium text-gray-900">Call us</p>
-            <p className="text-sm text-gray-600">+91 98765 43210</p>
+            <a  href="tel:+919987593874" className="text-sm text-gray-600">+91 99875 93874</a>
             <p className="text-xs text-gray-400">
               Mon–Fri, 9am – 6pm IST
             </p>
@@ -42,9 +42,9 @@ export default function ContactInfo() {
           </div>
           <div>
             <p className="font-medium text-gray-900">Visit our Roastery</p>
-            <p className="text-sm text-gray-600">123 Roast Avenue</p>
+            <p className="text-sm text-gray-600">7th Floor, Sahara Sangam, Beside SRK Hospital</p>
             <p className="text-xs text-gray-400">
-              Bangalore, Karnataka 560001
+              Oshiwara jogeshwari west Mumbai 400102
             </p>
           </div>
         </div>

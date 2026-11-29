@@ -19,9 +19,9 @@ const navigation = [
 ]
 
 const announcements = [
-  { icon: Coffee, text: "Get 30% off on coffee — limited time offer" },
+  { icon: Coffee, text: "Buy 2 100gm Jar Get" },
   { icon: Truck, text: "Freshly roasted & shipped across India" },
-  { icon: MapPin, text: "Visit our cafe at MG Road, Pune" },
+  { icon: MapPin, text: "701 Sahara sangam beside  srk hospital  Oshiwara jogeshwari west Mumbai 400102" },
   { icon: Phone, text: "+91 99875 45874", href: "tel:+919987545874" },
 ]
 

@@ -1,4 +1,6 @@
 import Hero from "@/components/landing/Hero";
+import BannerSlider from "@/components/landing/BannerSlider";
+import { getBanners } from "@/lib/api/banners";
 import TrustBar from "@/components/landing/TrustBar";
 import BestOptions from "@/components/landing/BestOption";
 import PremiumCollection from "@/components/landing/PremiumCollection";
@@ -11,9 +13,13 @@ export const metadata = {
   alternates: { canonical: "/" },
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  // Admin-managed banners, in admin-defined order. Renders nothing when there are none.
+  const banners = await getBanners("home");
+
   return (
     <>
+      <BannerSlider banners={banners} />
       <Hero />
       <TrustBar />
       {/* <BestOptions /> */}

@@ -38,3 +38,11 @@ export const merchantReturnPolicy = {
   returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
   merchantReturnLink: absoluteUrl("/returns-policy"),
 } as const;
+
+// Standard Delivery is free across India (see ShippingOptions and the cart summary).
+// Used as shippingDetails in Offer schema — update both if shipping starts being charged.
+export const standardShippingDetails = {
+  "@type": "OfferShippingDetails",
+  shippingRate: { "@type": "MonetaryAmount", value: 0, currency: "INR" },
+  shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" },
+} as const;

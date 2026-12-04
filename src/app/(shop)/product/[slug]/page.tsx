@@ -6,7 +6,8 @@ import Breadcrumb from "@/components/layout/Breadcrumb";
 import { BrewingGuide } from "@/components/landing/BrewingGuide";
 import JsonLd from "@/components/seo/JsonLd";
 import { ProductDetailsResponse } from "@/lib/types/product";
-import { absoluteUrl, merchantReturnPolicy, site } from "@/lib/site";
+import { site } from "@/lib/site";
+import { canonicalSlug, productJsonLd, summarize } from "@/lib/product-jsonld";
 import { getProductContent } from "@/lib/product-seo";
 import ProductContent from "@/components/ProductContent";
 import CoffeeCard from "@/components/CoffeeCard";
@@ -21,9 +22,6 @@ interface ProductsPageProps {
 const legacySlugs: Record<string, string> = {
   "og-bundle-turkish-hazelnut-50gms-french-vanilla-50gms-original-classic-50-gms": "instant-coffee-combo-pack-of-3",
 };
-
-// One URL per product: canonical is always the lowercase slug
-const canonicalSlug = (slug: string) => slug.toLowerCase();
 
 // Called by both generateMetadata and the page; Next memoizes the identical fetch per request
 export async function getProduct(slug: string): Promise<ProductDetailsResponse> {
@@ -41,12 +39,6 @@ export async function getProduct(slug: string): Promise<ProductDetailsResponse> 
     notFound();
   }
   return res.json();
-}
-
-// Plain-text, length-limited description for meta tags
-function summarize(text: string | undefined, max = 160) {
-  const clean = (text ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-  return clean.length > max ? `${clean.slice(0, max - 1).trimEnd()}…` : clean;
 }
 
 export async function generateMetadata({ params }: ProductsPageProps): Promise<Metadata> {
@@ -86,62 +78,6 @@ export async function generateMetadata({ params }: ProductsPageProps): Promise<M
       images: image ? [image] : undefined,
     },
   };
-}
-
-function productJsonLd(product: ProductDetailsResponse, slug: string) {
-  const url = absoluteUrl(`/product/${canonicalSlug(slug)}`);
-  const variants = product.variants.filter((v) => v.isActive);
-  const images = [...new Set([product.imageUrl, ...(product.images ?? [])].filter(Boolean))];
-
-  const faq = getProductContent(slug)?.faq;
-
-  return [
-    ...(faq?.length
-      ? [
-          {
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            mainEntity: faq.map((f) => ({
-              "@type": "Question",
-              name: f.q,
-              acceptedAnswer: { "@type": "Answer", text: f.a },
-            })),
-          },
-        ]
-      : []),
-    {
-      "@context": "https://schema.org",
-      "@type": "Product",
-      name: product.name,
-      description: getProductContent(slug)?.description || summarize(product.description, 5000) || undefined,
-      image: images,
-      url,
-      category: product.category,
-      brand: { "@type": "Brand", name: site.name },
-      // One Offer per pack size so engines see every price/weight combination
-      offers: variants.map((v) => ({
-        "@type": "Offer",
-        ...(v.sku ? { sku: v.sku } : {}),
-        name: `${product.name} ${v.weightGrams}g`,
-        price: Number(v.price).toFixed(2),
-        priceCurrency: "INR",
-        availability: v.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-        itemCondition: "https://schema.org/NewCondition",
-        url,
-        seller: { "@id": `${site.url}/#organization` },
-        hasMerchantReturnPolicy: merchantReturnPolicy,
-      })),
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
-        { "@type": "ListItem", position: 2, name: "Shop", item: absoluteUrl("/product") },
-        { "@type": "ListItem", position: 3, name: product.name, item: url },
-      ],
-    },
-  ];
 }
 
 export default async function ProductsPage({ params }: ProductsPageProps) {

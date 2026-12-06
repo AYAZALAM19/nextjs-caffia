@@ -46,7 +46,7 @@ describe("product structured data", () => {
     for (const offer of offers()) {
       expect(offer.shippingDetails).toEqual({
         "@type": "OfferShippingDetails",
-        shippingRate: { "@type": "MonetaryAmount", value: 0, currency: "INR" },
+        shippingRate: { "@type": "MonetaryAmount", value: 100, currency: "INR" },
         shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" },
       });
     }

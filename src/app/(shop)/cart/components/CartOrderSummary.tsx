@@ -7,11 +7,14 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import AddressSelector from '@/components/AddressSelector'
 import Link from 'next/link'
+import { SHIPPING_FEE } from '@/lib/shipping'
 
 export default function OrderSummary() {
     const total = useCartStore((state) => state.cartData?.cartTotal || "0")
     const clearCart = useCartStore((state) => state.clearCart)
     const { status } = useSession()
+    const subtotal = Number(total) || 0
+    const shipping = subtotal > 0 ? SHIPPING_FEE : 0
     const isAuthenticated = status === "authenticated"
     const router = useRouter()
 
@@ -65,8 +68,8 @@ export default function OrderSummary() {
                     </div>
 
                     <div className="flex justify-between">
-                        <p className="text-gray-600">Shipping Estimate</p>
-                        <p className="font-medium text-emerald-600">Free</p>
+                        <p className="text-gray-600">Shipping</p>
+                        <p className="font-medium text-gray-800">{`₹${shipping}`}</p>
                     </div>
 
                     <div className="flex justify-between">
@@ -94,7 +97,7 @@ export default function OrderSummary() {
                 <div className="flex items-baseline justify-between mb-1">
                     <p className="text-sm md:text-base text-gray-800 font-medium">Total</p>
                     <p className="text-xl md:text-2xl font-semibold text-[#8B1A20]">
-                        {total}
+                        {`₹${subtotal + shipping}`}
                     </p>
                 </div>
                 <p className="text-[10px] md:text-[11px] text-gray-500 mb-3 md:mb-4">Including GST</p>

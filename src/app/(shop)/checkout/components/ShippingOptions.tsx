@@ -1,6 +1,7 @@
 'use client'
 import React from 'react'
-import { Truck, Zap } from 'lucide-react'
+import { Truck } from 'lucide-react'
+import { SHIPPING_FEE } from '@/lib/shipping'
 
 export type ShippingMethod = {
     id: string,
@@ -14,16 +15,9 @@ export const SHIPPING_METHODS: ShippingMethod[] =[
   {
     id: 'standard',
     name: 'Standard Delivery',
-    price: 0,
-    description: 'Estimated 5-7 Days',
+    price: SHIPPING_FEE,
+    description: 'Estimated 3–7 business days',
     icon: Truck,
-  },
-  {
-    id: 'express',
-    name: 'Express Delivery',
-    price: 150, // ₹150
-    description: 'Estimated 1-2 Days',
-    icon: Zap,
   },
 ]
 

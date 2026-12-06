@@ -5,6 +5,7 @@ import { CheckCircle, MoveRight, Truck } from "lucide-react";
 import CheckoutOrderSummary from "../checkout/components/CheckoutOrderSummary";
 import { useCartStore } from "@/lib/stores/cartStore";
 import { useRouter, useSearchParams } from "next/navigation";
+import { orderAmounts } from "@/lib/shipping";
 
 const ThankYouContent = () => {
   const { clearCart, resetOrderPlaced } = useCartStore();
@@ -40,9 +41,9 @@ const ThankYouContent = () => {
             },
             shipping: {
               name: data.shippingType || "Standard Delivery",
-              price: 0,
+              price: orderAmounts(data).shipping,
             },
-            totalAmount: Number(data.total),
+            subtotal: orderAmounts(data).subtotal,
             items: data.items?.map((item: any) => ({
               id: item.id,
               quantity: item.quantity,
@@ -185,7 +186,7 @@ const ThankYouContent = () => {
             <CheckoutOrderSummary
               hideButton
               items={orderInfo.items || []}
-              subtotal={orderInfo.totalAmount || 0}
+              subtotal={orderInfo.subtotal || 0}
               shippingCost={orderInfo.shipping?.price || 0}
             />
           </div>

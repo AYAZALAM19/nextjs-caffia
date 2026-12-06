@@ -1,3 +1,5 @@
+import { SHIPPING_FEE } from "./shipping";
+
 // Single source of truth for brand + SEO facts. Keep these identical everywhere
 // (site, Google Business Profile, marketplaces, socials) — search and AI engines
 // trust a brand more when its facts don't contradict each other.
@@ -45,10 +47,9 @@ export const merchantReturnPolicy = {
   merchantReturnLink: absoluteUrl("/returns-policy"),
 } as const;
 
-// Standard Delivery is free across India (see ShippingOptions and the cart summary).
-// Used as shippingDetails in Offer schema — update both if shipping starts being charged.
+// Flat shipping charge across India. Used as shippingDetails in Offer schema.
 export const standardShippingDetails = {
   "@type": "OfferShippingDetails",
-  shippingRate: { "@type": "MonetaryAmount", value: 0, currency: "INR" },
+  shippingRate: { "@type": "MonetaryAmount", value: SHIPPING_FEE, currency: "INR" },
   shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" },
 } as const;

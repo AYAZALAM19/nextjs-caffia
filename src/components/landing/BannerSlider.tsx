@@ -1,10 +1,11 @@
 "use client";
 
+import { getImageProps } from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
-import Image from "@/components/ui/AppImage";
+import { cloudinaryLoader, isCloudinaryUrl } from "@/components/ui/AppImage";
 import type { Banner } from "@/lib/api/banners";
 
 const AUTOPLAY_MS = 5000;
@@ -23,6 +24,31 @@ function BannerLink({ href, className, children, label }: { href: string; classN
     <Link href={href} className={className} aria-label={label}>
       {children}
     </Link>
+  );
+}
+
+// <picture> lets the browser download only the image that matches the screen width.
+function BannerImage({ banner, first }: { banner: Banner; first: boolean }) {
+  const alt = [banner.title, banner.subtitle].filter(Boolean).join(" - ");
+  const propsFor = (src: string) =>
+    getImageProps({
+      src,
+      alt,
+      fill: true,
+      sizes: "100vw",
+      loader: isCloudinaryUrl(src) ? cloudinaryLoader : undefined,
+      // The first banner is the largest element on screen (LCP); the rest can wait.
+      loading: first ? "eager" : "lazy",
+      fetchPriority: first ? "high" : "auto",
+    }).props;
+  const mobile = banner.mobileImageUrl ? propsFor(banner.mobileImageUrl) : null;
+  const desktop = propsFor(banner.imageUrl);
+
+  return (
+    <picture>
+      {mobile ? <source media="(max-width: 767px)" srcSet={mobile.srcSet ?? mobile.src} sizes="100vw" /> : null}
+      <img {...desktop} alt={alt} className="object-cover object-center" />
+    </picture>
   );
 }
 
@@ -47,7 +73,7 @@ export default function BannerSlider({ banners }: { banners: Banner[] }) {
     <section
       aria-roledescription="carousel"
       aria-label="Featured offers"
-      className="page-container pt-4"
+      className="w-full"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -63,7 +89,7 @@ export default function BannerSlider({ banners }: { banners: Banner[] }) {
       }}
     >
       <div
-        className={`relative w-full overflow-hidden rounded-[1.5rem] bg-crema md:aspect-[1920/700] md:rounded-[2rem] ${
+        className={`relative w-full overflow-hidden bg-crema md:aspect-[1920/700] ${
           hasMobileImages ? "aspect-[4/5]" : "aspect-[1920/700] min-h-[260px]"
         }`}
       >
@@ -74,30 +100,13 @@ export default function BannerSlider({ banners }: { banners: Banner[] }) {
 
           const slide = (
             <>
-              <Image
-                src={banner.imageUrl}
-                alt={banner.title}
-                fill
-                priority={i === 0}
-                sizes="(min-width: 1280px) 1280px, 100vw"
-                className={`object-cover object-center ${banner.mobileImageUrl ? "hidden md:block" : ""}`}
-              />
-              {banner.mobileImageUrl ? (
-                <Image
-                  src={banner.mobileImageUrl}
-                  alt={banner.title}
-                  fill
-                  priority={i === 0}
-                  sizes="100vw"
-                  className="object-cover object-center md:hidden"
-                />
-              ) : null}
+              <BannerImage banner={banner} first={i === 0} />
 
               {hasText ? (
                 <>
                   <div className="absolute inset-0 bg-gradient-to-t from-espresso/80 via-espresso/30 to-transparent md:bg-gradient-to-r md:from-espresso/80 md:via-espresso/40" />
                   <div className="absolute inset-0 flex items-end md:items-center">
-                    <div className="max-w-xl px-6 pb-12 md:px-14 md:pb-0">
+                    <div className="max-w-xl px-6 pb-12 md:px-20 md:pb-0">
                       {banner.subtitle ? (
                         <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-caramel">{banner.subtitle}</p>
                       ) : null}
@@ -161,7 +170,7 @@ export default function BannerSlider({ banners }: { banners: Banner[] }) {
             >
               <ChevronRight size={20} />
             </button>
-            <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2">
+            <div className="absolute bottom-2 right-2 flex gap-1.5 md:bottom-5 md:right-8 md:gap-3">
               {banners.map((banner, i) => (
                 <button
                   key={banner.id}
@@ -169,8 +178,14 @@ export default function BannerSlider({ banners }: { banners: Banner[] }) {
                   onClick={() => go(i)}
                   aria-label={`Go to banner ${i + 1}`}
                   aria-current={i === index}
-                  className={`h-2 rounded-full transition-all ${i === index ? "w-6 bg-cream" : "w-2 bg-cream/50 hover:bg-cream/80"}`}
-                />
+                  className={`flex size-6 items-center justify-center rounded-full border-2 text-[11px] font-bold shadow backdrop-blur transition md:size-9 md:text-sm ${
+                    i === index
+                      ? "border-white bg-white text-espresso"
+                      : "border-white/60 bg-espresso/40 text-white hover:bg-espresso/60"
+                  }`}
+                >
+                  {i + 1}
+                </button>
               ))}
             </div>
           </>

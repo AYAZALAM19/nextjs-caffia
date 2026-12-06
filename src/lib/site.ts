@@ -10,12 +10,18 @@ export const site = {
   description:
     "Caffia Coffee: premium instant coffee in French Vanilla, Turkish Hazelnut, Original Classic & Extra Strong. Cafe-style coffee in seconds.",
   ogImage: "/assets/images/home-banner/Home_Banner_1.jpg",
-  phone: "+91-99875-45874",
-  email: "salescaffia.co@gmail.com",
+  // Contact details as supplied by the client. Change them here only.
+  legalName: "Caffia Foods Corporation Pvt. Ltd.",
+  phone: "+91-99875-93874",
+  phoneDisplay: "+91 99875 93874",
+  phoneHref: "tel:+919987593874",
+  whatsappHref: "https://wa.me/919987593874?text=Hello%20Caffia",
+  email: "hellocaffia@gmail.com",
   address: {
-    streetAddress: "MG Road",
-    addressLocality: "Pune",
+    streetAddress: "B/701, Sahara Sangam, beside SRK Hospital, Relief Road, Oshiwara, Jogeshwari West",
+    addressLocality: "Mumbai",
     addressRegion: "Maharashtra",
+    postalCode: "400102",
     addressCountry: "IN",
   },
   // Official profiles: shown in the footer and used as Organization.sameAs.

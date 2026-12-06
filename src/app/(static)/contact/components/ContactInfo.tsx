@@ -1,4 +1,5 @@
 import { Mail, Phone, MapPin } from "lucide-react";
+import { site } from "@/lib/site";
 
 export default function ContactInfo() {
   return (
@@ -16,7 +17,7 @@ export default function ContactInfo() {
           </div>
           <div>
             <p className="font-medium text-gray-900">Email us</p>
-            <p className="text-sm text-gray-600">hellocaffia@gmail.com</p>
+            <a href={`mailto:${site.email}`} className="text-sm text-gray-600">{site.email}</a>
             <p className="text-xs text-gray-400">We reply within 24 hours.</p>
           </div>
         </div>
@@ -28,7 +29,7 @@ export default function ContactInfo() {
           </div>
           <div>
             <p className="font-medium text-gray-900">Call us</p>
-            <a  href="tel:+919987593874" className="text-sm text-gray-600">+91 99875 93874</a>
+            <a href={site.phoneHref} className="text-sm text-gray-600">{site.phoneDisplay}</a>
             <p className="text-xs text-gray-400">
               Mon–Fri, 9am – 6pm IST
             </p>
@@ -41,10 +42,10 @@ export default function ContactInfo() {
             <MapPin className="h-5 w-5 text-amber-700" />
           </div>
           <div>
-            <p className="font-medium text-gray-900">Visit our Roastery</p>
-            <p className="text-sm text-gray-600">7th Floor, Sahara Sangam, Beside SRK Hospital</p>
+            <p className="font-medium text-gray-900">Business address</p>
+            <p className="text-sm text-gray-600">{site.address.streetAddress}</p>
             <p className="text-xs text-gray-400">
-              Oshiwara jogeshwari west Mumbai 400102
+              {site.address.addressLocality} – {site.address.postalCode}, {site.address.addressRegion}, India
             </p>
           </div>
         </div>

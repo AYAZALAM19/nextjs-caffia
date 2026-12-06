@@ -2,12 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Leaf, Star } from "lucide-react";
 
-const stats = [
-  { value: "50K+", label: "Cups served daily" },
-  { value: "15K+", label: "Happy customers" },
-  { value: "25+", label: "Coffee origins" },
-];
-
 export default function Hero() {
   return (
     <section className="relative overflow-hidden bg-cream">
@@ -52,16 +46,6 @@ export default function Hero() {
               Our Story
             </Link>
           </div>
-
-          <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-latte pt-6 lg-short:mt-6 lg-short:pt-4 lg-tiny:hidden">
-            {stats.map((s) => (
-              <div key={s.label}>
-                <dt className="sr-only">{s.label}</dt>
-                <dd className="font-heading text-2xl text-espresso md:text-3xl">{s.value}</dd>
-                <dd className="mt-1 text-xs leading-snug text-roast">{s.label}</dd>
-              </div>
-            ))}
-          </dl>
         </div>
 
         {/* Visual */}

@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import Breadcrumb from "@/components/layout/Breadcrumb";
+import { site } from "@/lib/site";
 
 export const metadata = {
   title: "Returns & Refund Policy",
@@ -8,7 +9,7 @@ export const metadata = {
     "Caffia returns and refund policy: food products are non-returnable; report damaged, incorrect or missing items within 12 hours with an unboxing video.",
 };
 
-const CONTACT_EMAIL = "hellocaffia@gmail.com";
+const CONTACT_EMAIL = site.email;
 const CONTACT_PHONE = "9987593874";
 
 const sections: { title: string; points: React.ReactNode[] }[] = [
@@ -31,8 +32,6 @@ const sections: { title: string; points: React.ReactNode[] }[] = [
     title: "2. Condition requirements",
     points: [
       "Returned items must be in pristine, unused condition, with all original tags, paperwork, and packaging fully intact. Any deviation disqualifies the return.",
-      "Apparel and frothers are expressly excluded from returns or exchanges.",
-      "Issues with frothers (including missing parts or non-functionality) may be reported for return within 7 days of receiving the order. Beyond this period, the device is not warranted.",
     ],
   },
   {
@@ -47,7 +46,6 @@ const sections: { title: string; points: React.ReactNode[] }[] = [
     points: [
       "Upon receipt, all returns undergo a strict inspection process. Only items meeting every requirement above can be approved.",
       "Prepaid orders (if approved): a refund, minus shipping costs, will be processed within 5–7 business days via the original payment method.",
-      "Cash-on-delivery orders (if approved): a digital discount code equal to the product value will be issued. The code is valid for 30 days. Shipping costs are not reimbursed.",
       "Lost orders: if an order shows as delivered on our panel but has not been received by the customer, an investigation will take 10–12 days. If the order has returned to the warehouse, a refund will be processed within the next 24–72 hours after the investigation.",
       "If rejected: if a return is rejected (for example, due to a missing video, worn item, damaged packaging, or missed timeline), the return and refund are void. The item will be returned to the customer, if feasible, at the customer's shipping expense.",
       <>

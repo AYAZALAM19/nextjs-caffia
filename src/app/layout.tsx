@@ -7,6 +7,7 @@ import Providers from "./providers";
 import "./globals.css";
 import type { Metadata } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
+import Clarity from "@/components/analytics/Clarity";
 import JsonLd from "@/components/seo/JsonLd";
 import { site, absoluteUrl, merchantReturnPolicy } from "@/lib/site";
 
@@ -39,7 +40,6 @@ export const metadata: Metadata = {
     "french vanilla coffee",
     "arabica coffee India",
     "buy coffee online India",
-    "cafe MG Road Pune",
   ],
   icons: {
     icon: [
@@ -66,13 +66,14 @@ export const metadata: Metadata = {
   },
 };
 
-// Brand + cafe facts for Google and AI engines (knowledge panel, local results, citations)
+// Brand facts for Google and AI engines (knowledge panel, citations)
 const organizationJsonLd = [
   {
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": `${site.url}/#organization`,
     name: site.name,
+    legalName: site.legalName,
     alternateName: site.alternateName,
     url: site.url,
     logo: {
@@ -82,6 +83,7 @@ const organizationJsonLd = [
     image: absoluteUrl("/assets/images/caffia.png"),
     email: site.email,
     telephone: site.phone,
+    address: { "@type": "PostalAddress", ...site.address },
     sameAs: Object.values(site.social).filter(Boolean),
     hasMerchantReturnPolicy: merchantReturnPolicy,
   },
@@ -94,19 +96,6 @@ const organizationJsonLd = [
     url: site.url,
     publisher: { "@id": `${site.url}/#organization` },
   },
-  {
-    "@context": "https://schema.org",
-    "@type": "CafeOrCoffeeShop",
-    "@id": `${site.url}/#cafe`,
-    name: `${site.name} Cafe`,
-    url: site.url,
-    image: absoluteUrl(site.ogImage),
-    telephone: site.phone,
-    servesCuisine: "Coffee",
-    priceRange: "₹₹",
-    address: { "@type": "PostalAddress", ...site.address },
-    parentOrganization: { "@id": `${site.url}/#organization` },
-  },
 ];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -118,7 +107,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Header />
           <main>{children}</main>
           <a
-            href="https://wa.me/919987545874?text=Hello%20Caffia"
+            href={site.whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Chat with us on WhatsApp"
@@ -129,6 +118,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Toaster richColors closeButton position="top-center" />
           <Footer />
         </Providers>
+        <Clarity />
       </body>
       {/* GA4 — only loads when NEXT_PUBLIC_GA_ID (e.g. G-XXXXXXXXXX) is set for the environment */}
       {process.env.NEXT_PUBLIC_GA_ID && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />}

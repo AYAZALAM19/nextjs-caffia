@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getProducts } from "@/lib/api/products";
 import { absoluteUrl } from "@/lib/site";
+import { posts } from "@/lib/blog";
 
 // Rebuild the sitemap hourly so new products show up without a redeploy
 export const revalidate = 3600;
@@ -13,6 +14,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/about"), changeFrequency: "monthly", priority: 0.6 },
     { url: absoluteUrl("/contact"), changeFrequency: "yearly", priority: 0.5 },
     { url: absoluteUrl("/returns-policy"), changeFrequency: "yearly", priority: 0.3 },
+    { url: absoluteUrl("/privacy-policy"), changeFrequency: "yearly", priority: 0.2 },
+    { url: absoluteUrl("/shipping-policy"), changeFrequency: "yearly", priority: 0.3 },
+    { url: absoluteUrl("/terms-and-conditions"), changeFrequency: "yearly", priority: 0.2 },
+    { url: absoluteUrl("/blog"), changeFrequency: "weekly", priority: 0.6 },
+    ...posts.map((post) => ({
+      url: absoluteUrl(`/blog/${post.slug}`),
+      lastModified: post.date,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
   ];
 
   const { data } = await getProducts();

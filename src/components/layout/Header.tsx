@@ -1,5 +1,6 @@
 'use client'
 import React, { useState, useEffect } from 'react'
+import { site } from '@/lib/site'
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
@@ -21,8 +22,8 @@ const navigation = [
 const announcements = [
   { icon: Coffee, text: "Buy 2 100gm Jar Get" },
   { icon: Truck, text: "Freshly roasted & shipped across India" },
-  { icon: MapPin, text: "701 Sahara sangam beside  srk hospital  Oshiwara jogeshwari west Mumbai 400102" },
-  { icon: Phone, text: "+91 99875 45874", href: "tel:+919987545874" },
+  { icon: MapPin, text: "B/701 Sahara Sangam, Oshiwara, Jogeshwari West, Mumbai 400102" },
+  { icon: Phone, text: site.phoneDisplay, href: site.phoneHref },
 ]
 
 function AnnouncementBar() {

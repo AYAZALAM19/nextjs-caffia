@@ -16,9 +16,9 @@ const getOrderDetails = (id: string) => ({
     address: {
         name: "John Doe",
         email: "john@example.com",
-        phone: "+91 99875 45874",
-        street: "123 Coffee Street, MG Road",
-        city: "Pune",
+        phone: "+91 00000 00000",
+        street: "123 Coffee Street",
+        city: "Mumbai",
         state: "Maharashtra",
         pincode: "411001"
     },

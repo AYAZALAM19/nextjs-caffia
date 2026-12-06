@@ -9,7 +9,7 @@ import SectionHeading from "@/components/landing/SectionHeading";
 export const metadata = {
   title: "Contact Us — Bulk Orders, Gifting & Queries",
   description:
-    "Get in touch with Caffia for bulk orders, gifting or questions about our coffee. Call +91 99875 45874 or visit our cafe on MG Road, Pune.",
+    "Get in touch with Caffia for bulk orders, gifting or questions about our coffee. Call or WhatsApp +91 99875 93874, or email hellocaffia@gmail.com.",
   alternates: { canonical: "/contact" },
 };
 

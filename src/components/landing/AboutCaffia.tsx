@@ -22,10 +22,6 @@ export default function AboutCaffia() {
             className="object-cover"
           />
         </div>
-        <div className="absolute -bottom-6 right-4 rounded-2xl border border-latte bg-cream px-6 py-5 shadow-xl sm:right-8">
-          <p className="font-heading text-4xl text-caffia">25+</p>
-          <p className="text-sm text-roast">coffee origins explored</p>
-        </div>
       </div>
 
       <div className="order-1 lg:order-2">

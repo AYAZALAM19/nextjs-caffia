@@ -7,26 +7,24 @@ import FooterAccountLinks from './FooterAccountLinks'
 
 const columns = [
   {
-    title: "Explore",
+    title: "Our Policies",
+    links: [
+      { name: "Privacy Policy", href: "/privacy-policy" },
+      { name: "Terms & Conditions", href: "/terms-and-conditions" },
+      { name: "Shipping & Cancellation", href: "/shipping-policy" },
+      { name: "Returns & Refunds", href: "/returns-policy" },
+      // Login (or Profile / My Orders) is added client-side by FooterAccountLinks,
+      // so crawlers and guests don't hit redirects to /login
+    ],
+  },
+  {
+    title: "Information",
     links: [
       { name: "Shop Coffee", href: "/product" },
       { name: "Menu", href: "/menu" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
       { name: "About Us", href: "/about" },
-      { name: "Contact", href: "/contact" },
-      { name: "Returns & Refunds", href: "/returns-policy" },
-    ],
-  },
-  {
-    title: "Account",
-    links: [
-      // Profile / orders links are added client-side only for logged-in users (FooterAccountLinks),
-      // so crawlers and guests don't hit redirects to /login
-      { name: "Cart", href: "/cart" },
+      { name: "Blog", href: "/blog" },
+      { name: "Contact Us", href: "/contact" },
     ],
   },
 ]
@@ -52,8 +50,10 @@ function Footer() {
             height={60}
             alt="Caffia"
           />
-          <p className="mt-5 max-w-xs leading-relaxed text-crema/70">
-            Premium coffee from farm to your doorstep. Every sip tells a story of quality, passion and sustainability.
+          <h3 className="mt-6 font-heading text-lg text-cream">This is Us</h3>
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-crema/70">
+            Caffia makes rich, delicious instant coffee in flavours you&apos;ll love, for your little breaks,
+            late-night conversations and fresh beginnings. Brew Your Ambition.
           </p>
           <div className="mt-6 flex gap-2">
             {socials.map(({ icon: Icon, label, href }) => (
@@ -72,7 +72,7 @@ function Footer() {
         </div>
 
         {/* Link columns */}
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-8">
           {columns.map((col) => (
             <div key={col.title}>
               <h3 className="font-heading text-lg text-cream">{col.title}</h3>
@@ -84,7 +84,14 @@ function Footer() {
                     </Link>
                   </li>
                 ))}
-                {col.title === "Account" && <FooterAccountLinks />}
+                {col.title === "Our Policies" && (
+                  <>
+                    <li>
+                      <a href="/sitemap.xml" className="text-crema/70 transition-colors hover:text-caramel">Sitemap</a>
+                    </li>
+                    <FooterAccountLinks />
+                  </>
+                )}
               </ul>
             </div>
           ))}
@@ -92,22 +99,24 @@ function Footer() {
 
         {/* Contact */}
         <div>
-          <h3 className="font-heading text-lg text-cream">Visit or reach us</h3>
+          <h3 className="font-heading text-lg text-cream">Reach us</h3>
           <ul className="mt-4 space-y-4 text-sm text-crema/70">
             <li className="flex items-start gap-3">
               <MapPin size={17} className="mt-0.5 shrink-0 text-caramel" />
-              MG Road, Pune
+              <address className="not-italic">
+                {site.address.streetAddress}, {site.address.addressLocality} – {site.address.postalCode}
+              </address>
             </li>
             <li>
-              <a href="tel:+919987545874" className="flex items-center gap-3 transition-colors hover:text-caramel">
+              <a href={site.phoneHref} className="flex items-center gap-3 transition-colors hover:text-caramel">
                 <Phone size={17} className="shrink-0 text-caramel" />
-                +91 99875 45874
+                {site.phoneDisplay}
               </a>
             </li>
             <li>
-              <a href="mailto:salescaffia.co@gmail.comm" className="flex items-center gap-3 transition-colors hover:text-caramel">
+              <a href={`mailto:${site.email}`} className="flex items-center gap-3 transition-colors hover:text-caramel">
                 <Mail size={17} className="shrink-0 text-caramel" />
-                salescaffia.co@gmail.comm
+                {site.email}
               </a>
             </li>
           </ul>

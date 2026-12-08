@@ -17,22 +17,13 @@ import {
 import { useRouter } from "next/navigation";
 import { useCartStore } from "@/lib/stores/cartStore";
 import { toast } from "sonner";
-import { stat } from "node:fs";
-
-type CheckoutType  = {
-  orderId: number,
-  publicOrderCode: string,
-}
-
-const loadRazorpayScript = () => {
-  return new Promise((resolve) => {
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.onload = () => resolve(true);
-    script.onerror = () => resolve(false);
-    document.body.appendChild(script);
-  });
-};
+import {
+  buildRazorpayOptions,
+  loadRazorpayScript,
+  paymentFailureMessage,
+  type CheckoutOrder,
+  type RazorpaySuccess,
+} from "@/lib/razorpay-checkout";
 
 export default function Checkout() {
   const router = useRouter();
@@ -88,16 +79,11 @@ export default function Checkout() {
         return;
       }
 
-      const orderData = result.data || result;
+      const orderData: CheckoutOrder = result.data || result;
 
-      const options = {
-        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
-        amount: orderData.amount,
-        currency: orderData.currency,
-        name: "Caffia Coffee",
-        description: "Order Payment",
-        order_id: orderData.razorpayOrderId,
-        handler: async function (paymentResponse: any) {
+      const options = buildRazorpayOptions(orderData, {
+        onDismiss: () => toast.info("Payment cancelled. You have not been charged."),
+        onSuccess: async (paymentResponse: RazorpaySuccess) => {
           try {
             const verifyRes = await fetch('/api/checkout/verify', {
               method: "POST",
@@ -126,12 +112,13 @@ export default function Checkout() {
             toast.error("Error verifying payment");
           }
         },
-        theme: {
-          color: "#000000",
-        },
-      };
+      }, process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID);
 
       const paymentObject = new (window as any).Razorpay(options);
+      // Card decline, UPI timeout waghera: modal khula rehta hai (customer retry kar sakta hai), hum reason dikha dete hain
+      paymentObject.on("payment.failed", (response: any) => {
+        toast.error(paymentFailureMessage(response));
+      });
       paymentObject.open();
 
     }

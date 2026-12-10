@@ -19,6 +19,15 @@ describe("Microsoft Clarity", () => {
     expect(element!.props.children).toContain("https://www.clarity.ms/tag/");
   });
 
+  it("uses a script id that is not the window.clarity global", () => {
+    // An element id becomes a window global; id="clarity" makes window.clarity an element, so the
+    // snippet's c[a]=c[a]||function(){} never creates the queue function and no data is sent.
+    process.env.NEXT_PUBLIC_CLARITY_ID = "abc123xyz9";
+    const element = Clarity();
+    expect(element!.props.id).toBe("ms-clarity-init");
+    expect(element!.props.id).not.toBe("clarity");
+  });
+
   it("ignores anything that is not a plain project id, so a bad value cannot inject code", () => {
     expect(clarityScript('abc"); alert(1); ("')).toBeNull();
     expect(clarityScript("")).toBeNull();

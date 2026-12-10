@@ -15,7 +15,7 @@ export default function Clarity() {
   const script = clarityScript(process.env.NEXT_PUBLIC_CLARITY_ID);
   if (!script) return null;
   return (
-    <Script id="clarity" strategy="afterInteractive">
+    <Script id="ms-clarity-init" strategy="afterInteractive">
       {script}
     </Script>
   );

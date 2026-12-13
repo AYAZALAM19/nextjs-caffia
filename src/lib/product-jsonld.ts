@@ -12,6 +12,22 @@ export function summarize(text: string | undefined, max = 160) {
   return clean.length > max ? `${clean.slice(0, max - 1).trimEnd()}…` : clean;
 }
 
+// Short intro under the product title. Backend descriptions are "A | B | C" lists, so keep whole
+// phrases that fit in about two lines instead of cutting the text mid-word.
+export function introText(text: string | undefined, max = 120) {
+  const parts = (text ?? "").replace(/<[^>]*>/g, " ").split("|").map((p) => p.replace(/\s+/g, " ").trim()).filter(Boolean);
+  let out = "";
+  for (const part of parts) {
+    const next = out ? `${out} · ${part}` : part;
+    if (next.length > max) break;
+    out = next;
+  }
+  if (out) return out;
+  const first = parts[0] ?? "";
+  if (first.length <= max) return first;
+  return `${first.slice(0, max - 1).replace(/\s+\S*$/, "")}…`;
+}
+
 // The "100% Arabica" claim may only appear on products flagged is100Arabica. Anything else
 // that carries it (e.g. a mistyped SEO title in the admin) falls back to the safe text.
 export function safeSeoText(value: string | null | undefined, fallback: string, is100Arabica?: boolean | null) {

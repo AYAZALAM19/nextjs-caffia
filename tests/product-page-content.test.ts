@@ -75,3 +75,29 @@ describe("unconfirmed claims", () => {
     expect(JSON.stringify(productContent)).not.toMatch(/FREEZ DRIED/i);
   });
 });
+
+import { introText } from "@/lib/product-jsonld";
+
+describe("product intro", () => {
+  const long =
+    "CAFFIA Instant Coffee Powder Pack of 3 | Premium Combo - Original Classic, Turkish Hazelnut, French Vanilla | 100% Arabica Beans | Delicious Assorted Flavours | Ready in Seconds | Makes 75 cups | 50gm Each| Hot & Cold Brew";
+
+  it("keeps whole phrases only and stays short enough for two lines", () => {
+    const out = introText(long);
+    expect(out.length).toBeLessThanOrEqual(120);
+    expect(out).toBe("CAFFIA Instant Coffee Powder Pack of 3 · Premium Combo - Original Classic, Turkish Hazelnut, French Vanilla");
+    expect(out).not.toContain("…");
+  });
+
+  it("returns a short description untouched and handles empty text", () => {
+    expect(introText("Smooth vanilla coffee")).toBe("Smooth vanilla coffee");
+    expect(introText(undefined)).toBe("");
+  });
+
+  it("cuts a single very long phrase at a word boundary", () => {
+    const out = introText("word ".repeat(60));
+    expect(out.length).toBeLessThanOrEqual(120);
+    expect(out.endsWith("…")).toBe(true);
+    expect(out).not.toMatch(/wor…$/);
+  });
+});

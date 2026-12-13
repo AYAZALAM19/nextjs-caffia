@@ -4,6 +4,7 @@ import { IndianRupee, Truck } from "lucide-react";
 import { useCartStore } from "@/lib/stores/cartStore";
 import Image from '@/components/ui/AppImage';
 import { useState } from "react";
+import { introText } from "@/lib/product-jsonld";
 import { variantImage } from "@/lib/variant-image";
 import { useSession } from "next-auth/react";
 import { toast } from "@/components/ui/sonner";
@@ -78,8 +79,8 @@ export default function ProductDetail({ productdetails }: ProductDetailsProps) {
           </div>
 
           {/* Description */}
-          <p className="line-clamp-2 text-gray-700 font-semibold leading-relaxed pb-3 border-b border-gray-300">
-            {productdetails.description}
+          <p className="text-gray-700 font-semibold leading-relaxed pb-3 border-b border-gray-300">
+            {introText(productdetails.description)}
           </p>
 
           {/* Variants Selector */}

@@ -3,6 +3,7 @@ import { MessageCircleMore } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Toaster } from "@/components/ui/sonner";
+import BottomNav from "@/components/layout/BottomNav";
 import Providers from "./providers";
 import "./globals.css";
 import type { Metadata } from "next";
@@ -111,12 +112,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Chat with us on WhatsApp"
-            className="fixed bottom-5 right-5 z-50 grid h-12 w-12 place-items-center rounded-full bg-[#25D366] text-white shadow-lg shadow-black/20 transition-transform duration-300 hover:scale-110"
+            className="fixed bottom-20 right-4 z-50 md:bottom-5 md:right-5 grid h-12 w-12 place-items-center rounded-full bg-[#25D366] text-white shadow-lg shadow-black/20 transition-transform duration-300 hover:scale-110"
           >
             <MessageCircleMore className="h-6 w-6" />
           </a>
           <Toaster richColors closeButton position="top-center" />
           <Footer />
+          {/* Room for the phone bottom bar so it never covers the footer */}
+          <div className="h-16 md:hidden" aria-hidden="true" />
+          <BottomNav />
         </Providers>
         <Clarity />
       </body>

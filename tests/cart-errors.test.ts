@@ -83,5 +83,5 @@ describe("login session", () => {
   it("expires no later than the backend token (1 day)", async () => {
     const { authOptions } = await import("@/app/api/auth/[...nextauth]/route");
     expect(authOptions.session?.maxAge).toBeLessThanOrEqual(24 * 60 * 60);
-  });
+  }, 30_000); // importing next-auth is slow when many test files run at once
 });

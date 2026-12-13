@@ -1,7 +1,12 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Clarity, { clarityScript } from "@/components/analytics/Clarity";
 
+beforeEach(() => {
+  vi.stubEnv("NODE_ENV", "production");
+});
+
 afterEach(() => {
+  vi.unstubAllEnvs();
   delete process.env.NEXT_PUBLIC_CLARITY_ID;
 });
 
@@ -26,6 +31,17 @@ describe("Microsoft Clarity", () => {
     const element = Clarity();
     expect(element!.props.id).toBe("ms-clarity-init");
     expect(element!.props.id).not.toBe("clarity");
+  });
+
+  it("does not record local development or preview deployments", () => {
+    process.env.NEXT_PUBLIC_CLARITY_ID = "abc123xyz9";
+    vi.stubEnv("NODE_ENV", "development");
+    expect(Clarity()).toBeNull();
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("VERCEL_ENV", "preview");
+    expect(Clarity()).toBeNull();
+    vi.stubEnv("VERCEL_ENV", "production");
+    expect(Clarity()).not.toBeNull();
   });
 
   it("ignores anything that is not a plain project id, so a bad value cannot inject code", () => {

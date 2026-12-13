@@ -12,6 +12,8 @@ export function clarityScript(id: string | undefined) {
 }
 
 export default function Clarity() {
+  // Record real visitors only: not `npm run dev` on localhost, not Vercel preview deployments.
+  if (process.env.NODE_ENV !== "production" || process.env.VERCEL_ENV === "preview") return null;
   const script = clarityScript(process.env.NEXT_PUBLIC_CLARITY_ID);
   if (!script) return null;
   return (

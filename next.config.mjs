@@ -1,5 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  async redirects() {
+    return [
+      // The old menu page is gone; the shop lists the same products
+      { source: "/menu", destination: "/product", permanent: true },
+    ];
+  },
     images: {
     remotePatterns: [
       {

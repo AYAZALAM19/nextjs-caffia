@@ -18,6 +18,8 @@ export interface ProductContent {
   howToMake?: { title: string; steps: string[] }[];
   ingredients?: string[];
   faq?: ProductFaq[];
+  /** Page heading used until the admin sets one (otherwise the product name is the heading). */
+  h1?: string;
 }
 
 // SEO titles/descriptions below are the SAFE fallbacks, used until the backend sends seoTitle /
@@ -58,9 +60,10 @@ export const productContent: Record<string, ProductContent> = {
     ],
   },
   "turkish-hazelnut": {
-    title: "Hazelnut Instant Coffee Powder – Turkish Hazelnut",
+    title: "Hazelnut Coffee Powder – Turkish Hazelnut Instant Coffee",
     description:
-      "Turkish Hazelnut instant coffee powder with a nutty, chocolatey hazelnut flavour. Hot or iced, ready in seconds. 50g and 100g.",
+      "Hazelnut coffee powder with a nutty, chocolatey hazelnut flavour. Make hot or iced hazelnut coffee in seconds. 50g and 100g.",
+    h1: "Hazelnut Instant Coffee (Turkish Hazelnut)",
     faq: [
       { q: "What does hazelnut coffee have in it?", a: TODO },
       { q: "Does it contain real hazelnuts or nut allergens?", a: TODO },

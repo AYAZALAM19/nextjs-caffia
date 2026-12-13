@@ -14,7 +14,6 @@ import { cn } from '@/lib/utils';
 const navigation = [
   { name: "Home", href: "/" },
   { name: "Shop", href: "/product" },
-  { name: "Menu", href: "/menu" },
   { name: "About", href: "/about" },
   { name: "Contact", href: "/contact" },
 ]

@@ -99,7 +99,7 @@ export default function OrdersPage() {
                         </div>
                         <h3 className="text-xl font-bold text-gray-900 mb-2">No orders yet</h3>
                         <p className="text-gray-500 mb-6 max-w-sm mx-auto">Looks like you haven't placed any coffee orders yet. Let's fix that!</p>
-                        <Link href="/menu" className="inline-block px-8 py-3 bg-caffia text-white font-bold rounded-xl hover:bg-[#a67c52] transition-colors">
+                        <Link href="/product" className="inline-block px-8 py-3 bg-caffia text-white font-bold rounded-xl hover:bg-[#a67c52] transition-colors">
                             Explore Menu
                         </Link>
                     </div>

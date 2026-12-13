@@ -21,7 +21,6 @@ const columns = [
     title: "Information",
     links: [
       { name: "Shop Coffee", href: "/product" },
-      { name: "Menu", href: "/menu" },
       { name: "About Us", href: "/about" },
       { name: "Blog", href: "/blog" },
       { name: "Contact Us", href: "/contact" },

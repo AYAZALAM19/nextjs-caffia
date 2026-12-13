@@ -87,7 +87,9 @@ export async function generateMetadata({ params }: ProductsPageProps): Promise<M
 
 export default async function ProductsPage({ params }: ProductsPageProps) {
   const { slug } = await params;
-  const [productData, { data: allProducts }] = await Promise.all([getProduct(slug), getProducts()]);
+  const [product, { data: allProducts }] = await Promise.all([getProduct(slug), getProducts()]);
+  // The admin's H1 wins; until it is set, use the fallback heading written for this product
+  const productData = { ...product, h1: product.h1 || getProductContent(product.slug)?.h1 || null };
   // Other flavours, for internal linking; mixed-case slugs are legacy duplicates that redirect
   const related = allProducts
     .filter((p) => p.slug !== productData.slug && p.slug === p.slug.toLowerCase() && p.isActive !== false)

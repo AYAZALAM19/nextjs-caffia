@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: post.title,
     description: post.description,
     alternates: { canonical: url },
-    openGraph: { type: "article", url, title: post.title, description: post.description, images: [site.ogImage] },
+    openGraph: { type: "article", url, title: post.title, description: post.description, images: [{ url: post.image, alt: post.imageAlt }] },
   };
 }
 
@@ -40,7 +41,7 @@ export default async function BlogPostPage({ params }: Props) {
             headline: post.title,
             description: post.description,
             datePublished: post.date,
-            image: absoluteUrl(site.ogImage),
+            image: absoluteUrl(post.image),
             mainEntityOfPage: url,
             author: { "@id": `${site.url}/#organization` },
             publisher: { "@id": `${site.url}/#organization` },
@@ -66,7 +67,16 @@ export default async function BlogPostPage({ params }: Props) {
 
       <article className="mx-auto mt-8 max-w-3xl">
         <h1 className="font-heading text-4xl text-espresso md:text-5xl">{post.title}</h1>
-        <p className="mt-4 text-lg leading-relaxed text-roast">{post.intro}</p>
+        <Image
+          src={post.image}
+          alt={post.imageAlt}
+          width={1200}
+          height={630}
+          priority
+          unoptimized
+          className="mt-8 w-full rounded-2xl border border-latte"
+        />
+        <p className="mt-6 text-lg leading-relaxed text-roast">{post.intro}</p>
         <p className="mt-3 text-gray-700">
           Try it with{" "}
           <Link href={`/product/${post.productSlug}`} className="font-medium text-caffia underline">

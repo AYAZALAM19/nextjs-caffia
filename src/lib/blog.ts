@@ -19,6 +19,9 @@ export type BlogPost = {
   intro: string;
   sections: BlogSection[];
   faqs: { q: string; a: string }[];
+  /** Cover image under public/, drawn for the blog (SVG), and its alt text. */
+  image: string;
+  imageAlt: string;
 };
 
 export const posts: BlogPost[] = [
@@ -83,6 +86,8 @@ export const posts: BlogPost[] = [
         ],
       },
     ],
+    image: "/assets/images/blog/cold-coffee.svg",
+    imageAlt: "Illustration of a tall glass of iced cold coffee with ice cubes and a straw",
     faqs: [
       { q: "Can I put coffee powder in cold water?", a: "You can, but instant coffee dissolves slowly in cold liquid and can float as granules. Dissolve it in a little warm water first, then add cold milk or water and ice." },
       { q: "What's the best coffee for cold coffee?", a: "A smooth instant coffee that dissolves easily. This recipe uses Caffia Original Classic, and flavoured coffees like French Vanilla or Turkish Hazelnut also work." },
@@ -125,6 +130,8 @@ export const posts: BlogPost[] = [
         ],
       },
     ],
+    image: "/assets/images/blog/vanilla-latte.svg",
+    imageAlt: "Illustration of a mug of vanilla latte with a heart in the foam",
     faqs: [
       { q: "Do I need an espresso machine for a latte?", a: "No. Dissolve the coffee in a small amount of hot water to make the coffee shot, then add frothed milk." },
       { q: "How do I froth milk without a machine?", a: "Heat the milk until steaming, then froth it for about 30 seconds with a hand whisk, a battery frother or the plunger of a French press." },
@@ -165,6 +172,8 @@ export const posts: BlogPost[] = [
         ],
       },
     ],
+    image: "/assets/images/blog/hazelnut-coffee.svg",
+    imageAlt: "Illustration of a cup of hazelnut coffee with whole hazelnuts around it",
     faqs: [
       { q: "What does hazelnut coffee taste like?", a: "It has a nutty, slightly sweet aroma on top of the usual coffee taste." },
       { q: "Is hazelnut coffee better hot or iced?", a: "It works well both ways. Try the hot recipe with milk, or the iced one over ice, and see which you like." },
@@ -203,6 +212,8 @@ export const posts: BlogPost[] = [
         ],
       },
     ],
+    image: "/assets/images/blog/strong-coffee.svg",
+    imageAlt: "Illustration of a dark mug of strong coffee with coffee beans and rising steam",
     faqs: [
       { q: "What is chicory in coffee?", a: "Chicory is a roasted root that gives coffee a darker colour and a heavier, slightly bitter body. Caffia Extra Strong is a blend of 70% coffee and 30% chicory." },
       { q: "How do I make my coffee stronger?", a: "Choose a bolder blend, add coffee half a teaspoon at a time, or use a smaller cup so there is less milk." },

@@ -27,16 +27,30 @@ function Contact() {
         <Breadcrumb separator={<ChevronRight size={14} />} capitalizeLinks />
       </div>
       <HeroBanner
-        title="Get in Touch"
+        title="Contact Caffia"
         img="/assets/images/home-banner/Banner_1.jpeg"
         description="Have questions about our coffee or want to place a custom order? We'd love to hear from you and help you find your perfect cup."
         subTitle="Contact Caffia"
       />
-      <div className="page-container pt-16 md:pt-24">
+      <div className="page-container grid gap-6 pt-16 md:grid-cols-2 md:pt-24">
+        <section className="rounded-2xl border border-latte bg-white p-6">
+          <h2 className="font-heading text-2xl text-espresso">Bulk and office orders</h2>
+          <p className="mt-2 leading-relaxed text-roast">
+            Stocking an office pantry or planning a large order? Choose &quot;Bulk Order&quot; in the form below and tell us what you need.
+          </p>
+        </section>
+        <section className="rounded-2xl border border-latte bg-white p-6">
+          <h2 className="font-heading text-2xl text-espresso">Gifting and combo packs</h2>
+          <p className="mt-2 leading-relaxed text-roast">
+            Looking for a coffee gift? Choose &quot;For Gift&quot; in the form below, or see our combo pack in the shop.
+          </p>
+        </section>
+      </div>
+      <div className="page-container pt-12 md:pt-16">
         <SectionHeading
-          eyebrow="Contact us"
-          title="Leave us a message"
-          description="Questions, bulk orders or gifting — drop us a line and we'll get back to you."
+          eyebrow="Questions? Write to us"
+          title="Customer support"
+          description="Questions about an order or our coffee? Drop us a line and we'll get back to you."
         />
       </div>
       <section className="page-container grid grid-cols-1 gap-6 py-12 md:py-16 lg:grid-cols-2">

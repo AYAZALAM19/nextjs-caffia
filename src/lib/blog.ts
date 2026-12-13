@@ -18,6 +18,7 @@ export type BlogPost = {
   productName: string;
   intro: string;
   sections: BlogSection[];
+  faqs: { q: string; a: string }[];
 };
 
 export const posts: BlogPost[] = [
@@ -58,11 +59,34 @@ export const posts: BlogPost[] = [
         ],
       },
       {
+        heading: "Cafe-style thick cold coffee",
+        paragraphs: [
+          "For the thick, creamy texture you get in a cafe, use less ice and more coffee. Whisk 2 teaspoons of coffee, 2 teaspoons of sugar and 2 tablespoons of warm water for a minute until it turns light and creamy, then blend it with cold milk and a scoop of ice cream or a few ice cubes.",
+        ],
+      },
+      {
+        heading: "Flavoured cold coffee: vanilla and hazelnut",
+        paragraphs: [
+          "Swap the coffee for a flavoured one and keep the method the same. French Vanilla gives a smooth, sweet vanilla cold coffee, and Turkish Hazelnut gives a nutty, chocolatey one. Since flavoured coffee already tastes sweeter, start with less sugar and add more only if you need it.",
+        ],
+      },
+      {
+        heading: "Best coffee powder for cold coffee",
+        paragraphs: [
+          "Pick an instant coffee that dissolves well. This recipe uses Caffia Original Classic, a smooth medium roast instant coffee. Dissolve the powder in a little warm water first, because dry granules can float in cold milk.",
+        ],
+      },
+      {
         heading: "Common mistakes",
         paragraphs: [
           "If the coffee tastes watery, use less ice or freeze some milk into cubes. If it tastes too bitter, add a little more milk rather than a lot more sugar.",
         ],
       },
+    ],
+    faqs: [
+      { q: "Can I put coffee powder in cold water?", a: "You can, but instant coffee dissolves slowly in cold liquid and can float as granules. Dissolve it in a little warm water first, then add cold milk or water and ice." },
+      { q: "What's the best coffee for cold coffee?", a: "A smooth instant coffee that dissolves easily. This recipe uses Caffia Original Classic, and flavoured coffees like French Vanilla or Turkish Hazelnut also work." },
+      { q: "Why is my cold coffee watery?", a: "Usually there is too much ice. Use less ice, or freeze some milk into cubes so the coffee stays creamy as it melts." },
     ],
   },
   {
@@ -101,6 +125,11 @@ export const posts: BlogPost[] = [
         ],
       },
     ],
+    faqs: [
+      { q: "Do I need an espresso machine for a latte?", a: "No. Dissolve the coffee in a small amount of hot water to make the coffee shot, then add frothed milk." },
+      { q: "How do I froth milk without a machine?", a: "Heat the milk until steaming, then froth it for about 30 seconds with a hand whisk, a battery frother or the plunger of a French press." },
+      { q: "Can I make this latte iced?", a: "Yes. Let the coffee shot cool, pour it over a glass of ice and top with cold milk." },
+    ],
   },
   {
     slug: "hazelnut-coffee-at-home",
@@ -136,6 +165,11 @@ export const posts: BlogPost[] = [
         ],
       },
     ],
+    faqs: [
+      { q: "What does hazelnut coffee taste like?", a: "It has a nutty, slightly sweet aroma on top of the usual coffee taste." },
+      { q: "Is hazelnut coffee better hot or iced?", a: "It works well both ways. Try the hot recipe with milk, or the iced one over ice, and see which you like." },
+      { q: "How do I make the hazelnut flavour stand out?", a: "Use water that has just stopped boiling and go easy on the sugar." },
+    ],
   },
   {
     slug: "how-to-make-strong-coffee-at-home",
@@ -168,6 +202,11 @@ export const posts: BlogPost[] = [
           "Add coffee half a teaspoon at a time, or use a smaller cup so there is less milk. Changing one thing at a time makes it easy to find the taste you like.",
         ],
       },
+    ],
+    faqs: [
+      { q: "What is chicory in coffee?", a: "Chicory is a roasted root that gives coffee a darker colour and a heavier, slightly bitter body. Caffia Extra Strong is a blend of 70% coffee and 30% chicory." },
+      { q: "How do I make my coffee stronger?", a: "Choose a bolder blend, add coffee half a teaspoon at a time, or use a smaller cup so there is less milk." },
+      { q: "Does water temperature change the taste?", a: "Yes. Water at a rolling boil can make coffee taste harsh, so use water that has just stopped boiling." },
     ],
   },
 ];

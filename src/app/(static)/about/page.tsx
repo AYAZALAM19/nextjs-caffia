@@ -6,10 +6,10 @@ import HeroBanner from "@/components/HeroBanner";
 import SectionHeading from "@/components/landing/SectionHeading";
 
 export const metadata = {
-  title: "About Us — Hey, Coffee Fam!",
+  title: { absolute: "About Caffia | Premium Instant Coffee from India" },
   alternates: { canonical: "/about" },
   description:
-    "Meet Caffia: rich, delicious instant coffee in Classic, Vanilla and Turkish Hazelnut, made for your everyday moments.",
+    "Meet Caffia, an Indian premium instant coffee brand making French Vanilla, Turkish Hazelnut and Classic coffee for home and office.",
 };
 
 // The brand's own introduction, as supplied by the client
@@ -28,7 +28,7 @@ export default function AboutPage() {
       </div>
 
       <HeroBanner
-        title="Our Story"
+        title="The Caffia Story"
         img="/assets/images/home-banner/top-view-coffee-with-copy-space.jpg"
         description="Rich, delicious instant coffee for your little breaks, late-night conversations and fresh beginnings."
         subTitle="About Caffia"
@@ -39,8 +39,8 @@ export default function AboutPage() {
         <div>
           <SectionHeading
             align="left"
-            eyebrow="Who we are"
-            title="Hey, Coffee Fam!"
+            eyebrow="Hey, Coffee Fam!"
+            title="Who we are"
           />
           <div className="mt-6 space-y-4 text-base leading-relaxed text-roast md:text-lg">
             {brandNote.map((text) => (
@@ -61,6 +61,17 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
+      <section className="page-container pb-16 md:pb-24">
+        <h2 className="font-heading text-3xl text-espresso md:text-4xl">What makes our coffee different</h2>
+        <ul className="mt-6 max-w-3xl list-disc space-y-3 pl-5 text-base leading-relaxed text-roast md:text-lg">
+          <li>Rich, indulgent instant coffee in flavours you will love: Classic, Vanilla and Turkish Hazelnut.</li>
+          <li>Cafe-style coffee at home, hot or cold, ready in seconds.</li>
+          <li>Made for the little breaks, late-night conversations and fresh beginnings of your day.</li>
+        </ul>
+      </section>
+
+      {/* TODO(client): "Who started Caffia" section (H2) once the founder story is confirmed. */}
 
       {/* CTA */}
       <section className="page-container pb-16 md:pb-24">

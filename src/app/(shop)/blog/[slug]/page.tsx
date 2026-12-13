@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import Breadcrumb from "@/components/layout/Breadcrumb";
 import JsonLd from "@/components/seo/JsonLd";
+import Faq from "@/components/Faq";
 import { getPost, posts } from "@/lib/blog";
 import { absoluteUrl, site } from "@/lib/site";
 
@@ -66,6 +67,13 @@ export default async function BlogPostPage({ params }: Props) {
       <article className="mx-auto mt-8 max-w-3xl">
         <h1 className="font-heading text-4xl text-espresso md:text-5xl">{post.title}</h1>
         <p className="mt-4 text-lg leading-relaxed text-roast">{post.intro}</p>
+        <p className="mt-3 text-gray-700">
+          Try it with{" "}
+          <Link href={`/product/${post.productSlug}`} className="font-medium text-caffia underline">
+            Caffia {post.productName} instant coffee
+          </Link>
+          .
+        </p>
 
         <div className="mt-10 space-y-10">
           {post.sections.map((section) => (
@@ -87,6 +95,8 @@ export default async function BlogPostPage({ params }: Props) {
             </section>
           ))}
         </div>
+
+        <Faq title="Frequently asked questions" items={post.faqs} className="mt-12" />
 
         <div className="mt-12 rounded-2xl border border-latte bg-white/60 p-6">
           <p className="text-gray-700">Try this with Caffia {post.productName} instant coffee.</p>

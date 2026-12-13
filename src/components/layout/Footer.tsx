@@ -50,7 +50,7 @@ function Footer() {
             height={60}
             alt="Caffia"
           />
-          <h3 className="mt-6 font-heading text-lg text-cream">This is Us</h3>
+          <p className="mt-6 font-heading text-lg text-cream">This is Us</p>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-crema/70">
             Caffia makes rich, delicious instant coffee in flavours you&apos;ll love, for your little breaks,
             late-night conversations and fresh beginnings. Brew Your Ambition.
@@ -75,7 +75,7 @@ function Footer() {
         <div className="grid grid-cols-2 gap-8">
           {columns.map((col) => (
             <div key={col.title}>
-              <h3 className="font-heading text-lg text-cream">{col.title}</h3>
+              <p className="font-heading text-lg text-cream">{col.title}</p>
               <ul className="mt-4 space-y-3 text-sm">
                 {col.links.map((link) => (
                   <li key={link.href}>
@@ -99,7 +99,7 @@ function Footer() {
 
         {/* Contact */}
         <div>
-          <h3 className="font-heading text-lg text-cream">Reach us</h3>
+          <p className="font-heading text-lg text-cream">Reach us</p>
           <ul className="mt-4 space-y-4 text-sm text-crema/70">
             <li className="flex items-start gap-3">
               <MapPin size={17} className="mt-0.5 shrink-0 text-caramel" />

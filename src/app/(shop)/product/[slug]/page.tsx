@@ -3,11 +3,10 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { ChevronRight } from 'lucide-react'
 import ProductDetail from "@/components/ProductDetails";
 import Breadcrumb from "@/components/layout/Breadcrumb";
-import { BrewingGuide } from "@/components/landing/BrewingGuide";
 import JsonLd from "@/components/seo/JsonLd";
 import { ProductDetailsResponse } from "@/lib/types/product";
 import { site } from "@/lib/site";
-import { canonicalSlug, productJsonLd, summarize } from "@/lib/product-jsonld";
+import { canonicalSlug, productJsonLd, safeSeoText, summarize } from "@/lib/product-jsonld";
 import { getProductContent } from "@/lib/product-seo";
 import ProductContent from "@/components/ProductContent";
 import CoffeeCard from "@/components/CoffeeCard";
@@ -17,10 +16,12 @@ interface ProductsPageProps {
   params: Promise<{ slug: string }>
 };
 
-// Old product URLs. Only redirected once the old product is gone/inactive in the backend,
-// so deploying this before or after the admin cleanup is safe either way.
+// Old product URLs. Only redirected once the old product is gone from the backend (404), so
+// deploying this before or after the slug rename in the admin is safe either way. A plain
+// next.config redirect would break the page while the backend still serves the old slug.
 const legacySlugs: Record<string, string> = {
-  "og-bundle-turkish-hazelnut-50gms-french-vanilla-50gms-original-classic-50-gms": "instant-coffee-combo-pack-of-3",
+  "og-bundle-turkish-hazelnut-50gms-french-vanilla-50gms-original-classic-50-gms": "og-bundle-coffee-combo",
+  "instant-coffee-combo-pack-of-3": "og-bundle-coffee-combo",
 };
 
 // Called by both generateMetadata and the page; Next memoizes the identical fetch per request
@@ -51,29 +52,33 @@ export async function generateMetadata({ params }: ProductsPageProps): Promise<M
   // Pack sizes make otherwise-identical 50g / 100g product pages distinguishable
   const weights = [...new Set(product.variants.filter((v) => v.isActive).map((v) => `${v.weightGrams}g`))].join(" & ");
 
-  const description =
+  const fallbackDescription =
     content?.description ||
     summarize(product.description) ||
     `Buy ${product.name} by Caffia online${fromPrice ? ` from ₹${fromPrice}` : ""}. Delivered across India.`;
+  const description = safeSeoText(product.seoDescription, fallbackDescription, product.is100Arabica);
   const image = product.images?.[0] || product.imageUrl;
-  const title =
+  const fallbackTitle =
     content?.title ||
     [product.name, /coffee/i.test(product.name) ? "" : "Instant Coffee", weights].filter(Boolean).join(" ");
+  // seoTitle is the full title (already ends with "| Caffia"), so it skips the site template
+  const seoTitle = product.seoTitle?.trim() ? safeSeoText(product.seoTitle, "", product.is100Arabica) : "";
+  const fullTitle = seoTitle || `${fallbackTitle} | ${site.name}`;
 
   return {
-    title,
+    title: seoTitle ? { absolute: seoTitle } : fallbackTitle,
     description,
     alternates: { canonical: `/product/${canonicalSlug(slug)}` },
     openGraph: {
       type: "website",
       url: `/product/${canonicalSlug(slug)}`,
-      title: `${title} | ${site.name}`,
+      title: fullTitle,
       description,
       images: image ? [{ url: image, alt: product.name }] : undefined,
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} | ${site.name}`,
+      title: fullTitle,
       description,
       images: image ? [image] : undefined,
     },
@@ -101,8 +106,7 @@ export default async function ProductsPage({ params }: ProductsPageProps) {
         />
         <ProductDetail productdetails={productData} />
       </div>
-      <ProductContent name={productData.name} content={getProductContent(slug)} />
-      <BrewingGuide />
+      <ProductContent product={productData} content={getProductContent(productData.slug)} />
       {related.length > 0 && (
         <section className="page-container py-16" aria-labelledby="related-heading">
           <h2 id="related-heading" className="mb-8 font-heading text-3xl text-espresso">You may also like</h2>

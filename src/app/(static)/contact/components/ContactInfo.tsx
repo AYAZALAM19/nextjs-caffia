@@ -6,9 +6,9 @@ export default function ContactInfo() {
     <section className="max-w-md4 space-y-6">
       {/* Contact Card */}
       <div className="rounded-xl border bg-white p-6 shadow-sm space-y-5">
-        <h2 className="text-lg font-semibold text-gray-900">
+        <p className="text-lg font-semibold text-gray-900">
           Contact Information
-        </h2>
+        </p>
 
         {/* Email */}
         <div className="flex items-start gap-4">

@@ -1,9 +1,10 @@
 "use client"
 import { ProductDetailsResponse, ProductVariant } from "@/lib/types/product";
-import { IndianRupee, Leaf, Truck, BadgeCheck } from "lucide-react";
+import { IndianRupee, Truck } from "lucide-react";
 import { useCartStore } from "@/lib/stores/cartStore";
 import Image from '@/components/ui/AppImage';
 import { useState } from "react";
+import { variantImage } from "@/lib/variant-image";
 import { useSession } from "next-auth/react";
 import { toast } from "@/components/ui/sonner";
 
@@ -14,10 +15,12 @@ interface ProductDetailsProps {
 export default function ProductDetail({ productdetails }: ProductDetailsProps) {
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant>(productdetails.variants[0]);
   const [quantity, setQuantity] = useState(1);
+  const defaultImage =
+    productdetails.imageUrl ||
+    (productdetails.images && productdetails.images[0]) ||
+    "/assets/images/products/product-1.webp";
   const [mainImage, setMainImage] = useState<string>(
-    productdetails.imageUrl || 
-    (productdetails.images && productdetails.images[0]) || 
-    "/assets/images/products/product-1.webp"
+    variantImage(productdetails.variants[0], defaultImage)
   );
   const { status } = useSession();
 
@@ -57,7 +60,7 @@ export default function ProductDetail({ productdetails }: ProductDetailsProps) {
         {/* RIGHT: Product Details */}
         <div className=" lg:space-y-4 w-full space-y-3">
           <h1 className="font-bold text-2xl lg:text-4xl leading-tight text-gray-900">
-            {productdetails.name}
+            {productdetails.h1 || productdetails.name}
           </h1>
           
           <div className="bg-red-50 flex items-center gap-3 rounded-md px-3 py-2 w-fit">
@@ -75,7 +78,7 @@ export default function ProductDetail({ productdetails }: ProductDetailsProps) {
           </div>
 
           {/* Description */}
-          <p className="text-gray-700 font-semibold leading-relaxed pb-3 border-b border-gray-300">
+          <p className="line-clamp-2 text-gray-700 font-semibold leading-relaxed pb-3 border-b border-gray-300">
             {productdetails.description}
           </p>
 
@@ -94,7 +97,11 @@ export default function ProductDetail({ productdetails }: ProductDetailsProps) {
                 {productdetails.variants.map((v) => (
                   <button
                     key={v.id}
-                    onClick={() => setSelectedVariant(v)}
+                    onClick={() => {
+                      setSelectedVariant(v);
+                      // Show this pack's own bottle photo if it has one, else the product image
+                      setMainImage(variantImage(v, defaultImage));
+                    }}
                     className={`flex-1 py-2 rounded-lg border-2 text-sm font-medium cursor-pointer transition
                       ${selectedVariant.id === v.id
                         ? "border-red-300 text-white bg-caffia shadow-sm"
@@ -146,18 +153,6 @@ export default function ProductDetail({ productdetails }: ProductDetailsProps) {
             <div className="flex items-center gap-1 lg:gap-2 whitespace-nowrap">
               <Truck className="h-8 w-h-8 text-white fill-Greytext" />
               <span>Delivery across India</span>
-            </div>
-
-            {/* Direct trade */}
-            <div className="flex items-center gap-1 lg:gap-2 whitespace-nowrap">
-              <BadgeCheck className="h-6 w-h-6 stroke-white fill-Greytext" />
-              <span>Direct Trade</span>
-            </div>
-
-            {/* Carbon neutral */}
-            <div className="flex items-center gap-1 lg:gap-2 whitespace-nowrap">
-              <Leaf className="h-6 w-6 stroke-white fill-Greytext" />
-              <span>Carbon Neutral</span>
             </div>
           </div>
         </div>

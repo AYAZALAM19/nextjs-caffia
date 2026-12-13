@@ -15,7 +15,7 @@ export default async function PremiumCollection() {
       <div className="page-container">
         <SectionHeading
           eyebrow="Bestsellers"
-          title="Premium coffee collection"
+          title="Shop our premium instant coffee"
           description="Our most-loved blends, carefully selected for their exceptional quality and taste."
         />
 

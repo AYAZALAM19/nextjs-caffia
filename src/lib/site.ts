@@ -10,7 +10,7 @@ export const site = {
   url: "https://caffia.in",
   title: "Caffia Coffee | Premium Instant Coffee Online in India",
   description:
-    "Caffia Coffee: premium instant coffee in French Vanilla, Turkish Hazelnut, Original Classic & Extra Strong. Cafe-style coffee in seconds.",
+    "Premium instant coffee from Caffia in French Vanilla, Turkish Hazelnut, Original Classic and Extra Strong. Hot or cold, ready in seconds. Shop now.",
   ogImage: "/assets/images/home-banner/Home_Banner_1.jpg",
   // Contact details as supplied by the client. Change them here only.
   legalName: "Caffia Foods Corporation Pvt. Ltd.",

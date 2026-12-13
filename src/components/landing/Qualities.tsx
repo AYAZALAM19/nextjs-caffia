@@ -1,11 +1,13 @@
-import { Leaf, Award, Heart, Globe } from "lucide-react";
+import { Leaf, Zap, Heart, Truck } from "lucide-react";
 import SectionHeading from "./SectionHeading";
 
+// Removed until the client can back them up: the old "Award winning" and "Global community" cards and the
+// "direct trade partnerships with farmers worldwide" claim.
 const qualities = [
-  { icon: Leaf, title: "Ethically sourced", text: "Direct trade partnerships with coffee farmers worldwide." },
-  { icon: Award, title: "Award winning", text: "Recognised for excellence in coffee roasting and brewing." },
+  { icon: Leaf, title: "Flavours for every mood", text: "French Vanilla, Turkish Hazelnut, Original Classic, Agglo Classic and Extra Strong." },
+  { icon: Zap, title: "Ready in seconds", text: "Cafe-style coffee at home, hot or cold, without any machine." },
   { icon: Heart, title: "Crafted with love", text: "Every cup is prepared with passion and attention to detail." },
-  { icon: Globe, title: "Global community", text: "Connecting coffee lovers from around the world." },
+  { icon: Truck, title: "Delivered across India", text: "Straight to your doorstep, wherever you live in India." },
 ];
 
 export default function Qualities() {
@@ -16,8 +18,8 @@ export default function Qualities() {
         <SectionHeading
           tone="dark"
           eyebrow="Why Caffia"
-          title="Good coffee is a promise we keep"
-          description="From the farm to your cup, every step is handled with care — so you can taste the difference."
+          title="Why choose Caffia instant coffee"
+          description="Good coffee should be easy. Here is what you get with every jar."
         />
 
         <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

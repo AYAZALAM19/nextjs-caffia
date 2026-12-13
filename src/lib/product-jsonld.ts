@@ -12,32 +12,25 @@ export function summarize(text: string | undefined, max = 160) {
   return clean.length > max ? `${clean.slice(0, max - 1).trimEnd()}…` : clean;
 }
 
+// The "100% Arabica" claim may only appear on products flagged is100Arabica. Anything else
+// that carries it (e.g. a mistyped SEO title in the admin) falls back to the safe text.
+export function safeSeoText(value: string | null | undefined, fallback: string, is100Arabica?: boolean | null) {
+  if (!value?.trim()) return fallback;
+  if (!is100Arabica && /100\s*%\s*arabica/i.test(value)) return fallback;
+  return value;
+}
+
 export function productJsonLd(product: ProductDetailsResponse, slug: string) {
   const url = absoluteUrl(`/product/${canonicalSlug(slug)}`);
   const variants = product.variants.filter((v) => v.isActive);
   const images = [...new Set([product.imageUrl, ...(product.images ?? [])].filter(Boolean))];
 
-  const faq = getProductContent(slug)?.faq;
-
   return [
-    ...(faq?.length
-      ? [
-          {
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            mainEntity: faq.map((f) => ({
-              "@type": "Question",
-              name: f.q,
-              acceptedAnswer: { "@type": "Answer", text: f.a },
-            })),
-          },
-        ]
-      : []),
     {
       "@context": "https://schema.org",
       "@type": "Product",
       name: product.name,
-      description: getProductContent(slug)?.description || summarize(product.description, 5000) || undefined,
+      description: safeSeoText(product.seoDescription, getProductContent(slug)?.description || summarize(product.description, 5000), product.is100Arabica) || undefined,
       image: images,
       url,
       category: product.category,

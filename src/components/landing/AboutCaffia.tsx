@@ -27,8 +27,8 @@ export default function AboutCaffia() {
       <div className="order-1 lg:order-2">
         <SectionHeading
           align="left"
-          eyebrow="About Caffia"
-          title="Where coffee meets comfort"
+          eyebrow="Where coffee meets comfort"
+          title="About Caffia"
           description="Every sip tells a story. Whether you're rushing into a busy morning or slowing down for an afternoon breather, we're here to make each moment special. Our brews aren't just drinks — they're comfort in a cup, served with heart."
         />
         <ul className="mt-8 space-y-3">

@@ -65,6 +65,7 @@ export interface ProductVariant {
   price: string;        // backend sends this as string e.g. "299"
   stock: number;
   sku: string;
+  imageUrl?: string | null;  // optional per-pack photo
   isActive: boolean;
 }
 
@@ -81,4 +82,14 @@ export interface ProductDetailsResponse {
   createdAt: string;
   updatedAt: string;
   variants: ProductVariant[];  // array, not object
+  // SEO content columns. All optional: pages fall back to the older values when a field is missing.
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  h1?: string | null;
+  aboutHtml?: string | null;
+  howToHot?: string | null;
+  howToCold?: string | null;
+  details?: Record<string, string | null> | null;
+  faqs?: { q: string; a: string }[] | null;
+  is100Arabica?: boolean | null;
 }

@@ -110,7 +110,7 @@ export default function BannerSlider({ banners }: { banners: Banner[] }) {
                       {banner.subtitle ? (
                         <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-caramel">{banner.subtitle}</p>
                       ) : null}
-                      {/* Not an h1: the page's h1 lives in the Hero below. */}
+                      {/* Not an h1: the page's h1 is the sr-only one in app/page.tsx. */}
                       <h2 className="font-heading text-3xl leading-tight text-cream md:text-5xl">{banner.title}</h2>
                       {banner.description ? (
                         <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-crema/90 md:text-lg">{banner.description}</p>

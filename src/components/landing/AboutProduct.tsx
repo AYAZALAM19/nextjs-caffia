@@ -1,54 +1,44 @@
-import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import SectionHeading from "./SectionHeading";
 
+// Same quantities as the cold coffee recipe on the blog.
 const steps = [
-  {
-    image: "/assets/images/about_product/process_1_1080x.avif",
-    title: "Sourced with care",
-    text: "Made from Grade A coffee, picked from partner farms we know and trust.",
-  },
-  {
-    image: "/assets/images/home-banner/top-view-coffee-with-copy-space.jpg",
-    position: "object-[80%_center]",
-    title: "Roasted in small batches",
-    text: "Each batch is roasted slowly to bring out its full body and aroma.",
-  },
-  {
-    image: "/assets/images/home-banner/coffee-beans-cup-packaging.jpg",
-    title: "Packed fresh for you",
-    text: "Sealed right after roasting and shipped straight to your doorstep.",
-  },
+  { title: "Add the coffee", text: "Put 2 teaspoons of Caffia instant coffee, and sugar to taste, in your cup." },
+  { title: "Add water or milk", text: "Pour in hot water or hot milk. For cold coffee, dissolve it in a little warm water, then add cold milk and ice." },
+  { title: "Stir and enjoy", text: "Stir or whisk until it is smooth, then sip your cafe-style coffee." },
 ];
 
 export default function AboutProduct() {
   return (
     <section className="page-container py-16 md:py-24">
       <SectionHeading
-        eyebrow="Our process"
-        title="From farm to your cup"
-        description="Three simple steps, done properly — the secret behind every Caffia brew."
+        eyebrow="Three easy steps"
+        title="How to make Caffia instant coffee"
+        description="No machine, no waiting. Hot or cold, it takes about a minute."
       />
 
-      <ol className="mt-14 grid gap-8 md:grid-cols-3 md:gap-6">
+      <ol className="mt-14 grid gap-6 md:grid-cols-3">
         {steps.map((step, i) => (
-          <li key={step.title} className="group">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-crema">
-              <Image
-                src={step.image}
-                alt={step.title}
-                fill
-                sizes="(min-width: 768px) 33vw, 100vw"
-                className={`object-cover transition-transform duration-700 group-hover:scale-105 ${step.position ?? ""}`}
-              />
-              <span className="absolute left-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-cream font-heading text-lg text-caffia shadow-md">
-                {i + 1}
-              </span>
-            </div>
+          <li key={step.title} className="rounded-2xl border border-latte bg-white p-6">
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-crema font-heading text-lg text-caffia">
+              {i + 1}
+            </span>
             <h3 className="mt-5 font-heading text-2xl text-espresso">{step.title}</h3>
             <p className="mt-2 leading-relaxed text-roast">{step.text}</p>
           </li>
         ))}
       </ol>
+
+      <div className="mt-10 text-center">
+        <Link
+          href="/blog/how-to-make-cold-coffee-with-instant-coffee"
+          className="group inline-flex items-center gap-2 text-sm font-semibold text-caffia"
+        >
+          See our full cold coffee recipe
+          <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+        </Link>
+      </div>
     </section>
   );
 }

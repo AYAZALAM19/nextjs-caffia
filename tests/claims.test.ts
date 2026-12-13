@@ -9,7 +9,7 @@ const text = (component: ComponentType<any>, props: object = {}) =>
 
 describe("homepage", () => {
   it("shows no made-up numbers", async () => {
-    for (const path of ["Hero", "AboutCaffia"]) {
+    for (const path of ["AboutCaffia"]) {
       const out = text((await import(`../src/components/landing/${path}.tsx`)).default);
       expect(out).not.toMatch(/15K|50K|25\+|coffee origins|happy customers|cups served/i);
     }

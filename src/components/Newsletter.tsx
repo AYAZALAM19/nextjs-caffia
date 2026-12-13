@@ -24,7 +24,7 @@ function Newsletter() {
           <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-white/10 text-caramel">
             <Mail size={22} />
           </span>
-          <h2 className="mt-5 font-heading text-3xl text-cream md:text-5xl">Stay in the loop</h2>
+          <p className="eyebrow mt-5 font-heading text-3xl text-cream md:text-5xl">Stay in the loop</p>
           <p className="mt-4 text-crema/80 md:text-lg">
             New blends, exclusive offers and brewing tips — delivered to your inbox.
           </p>

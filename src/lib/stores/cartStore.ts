@@ -1,5 +1,7 @@
-import { set } from "zod";
 import { create } from "zustand";
+import { signOut } from "next-auth/react";
+import { toast } from "@/components/ui/sonner";
+import { useLoginUi } from "@/lib/stores/loginUiStore";
 import { persist } from "zustand/middleware";
 
 export interface cartItem {
@@ -69,6 +71,23 @@ export interface CartStore{
   showToast: (message: string | null, image?: string| null) => void
 }
 
+const SESSION_EXPIRED = "Your session expired. Please login again.";
+
+// Backend answers 401 "Invalid Token" once the login is older than its token. Tell the customer,
+// drop the stale session and open the login drawer. Returns true when the response was fine.
+async function checkCartResponse(response: Response, fallback: string): Promise<boolean> {
+  if (response.ok) return true;
+  if (response.status === 401) {
+    toast.error(SESSION_EXPIRED);
+    await signOut({ redirect: false });
+    useLoginUi.getState().show(SESSION_EXPIRED);
+    return false;
+  }
+  const body = await response.json().catch(() => null);
+  toast.error(body?.message || body?.error || fallback);
+  return false;
+}
+
 export const useCartStore = create<CartStore>((set, get) => ({
   cartData: null,
   orderPlaced: false,
@@ -83,6 +102,11 @@ export const useCartStore = create<CartStore>((set, get) => ({
   fetchCart: async() => {
     try{
       const response = await fetch(`/api/cart`);
+      if (!response.ok) {
+        // Never keep an error message as the cart; show an empty cart instead
+        set({ cartData: null });
+        return;
+      }
       const data = await response.json();
       set({cartData: data})
     }
@@ -100,6 +124,8 @@ export const useCartStore = create<CartStore>((set, get) => ({
         body: JSON.stringify(data),
       })
 
+      if (!(await checkCartResponse(response, "Could not add to cart. Please try again."))) return;
+      toast.success("Added to cart");
       await get().fetchCart();
     }
     catch(error){
@@ -109,13 +135,14 @@ export const useCartStore = create<CartStore>((set, get) => ({
 
   removItemFromCart: async(variantId: number) => {
     try{
-      await fetch(`/api/cart/items/${variantId}`,{
+      const response = await fetch(`/api/cart/items/${variantId}`,{
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",
         },
       });
 
+      if (!(await checkCartResponse(response, "Could not remove the item. Please try again."))) return;
       await get().fetchCart();
     }
     catch(error){
@@ -131,6 +158,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
         },
         body: JSON.stringify({quantity}),
       });
+      if (!(await checkCartResponse(response, "Could not update the cart. Please try again."))) return;
       await get().fetchCart()
     }
     catch(error){

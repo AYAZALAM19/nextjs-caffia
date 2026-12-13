@@ -21,7 +21,9 @@ type LoginResponse =
       };
 
 export const authOptions: NextAuthOptions = {
-    session: { strategy: 'jwt' },
+    // The backend login token lasts 1 day (JWT_EXPIRES_IN), so the website login must not outlive it,
+    // otherwise the customer looks logged in while every cart call fails with 401.
+    session: { strategy: 'jwt', maxAge: 24 * 60 * 60 },
     providers: [
         CredentialsProvider({
             name: 'Credentials',

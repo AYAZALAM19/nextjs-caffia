@@ -30,7 +30,7 @@ export async function PUT(request: Request, { params }: {params: Promise<{ varia
         });
 
         const data = await res.json();
-        return NextResponse.json(data);
+        return NextResponse.json(data, { status: res.status });
     }
     catch(error){
         console.log(error);
@@ -65,7 +65,7 @@ export async function DELETE(
         });
 
         const data = await res.json();
-        return NextResponse.json(data);
+        return NextResponse.json(data, { status: res.status });
     } catch (error) {
         console.error("Error removing from cart:", error);
         return NextResponse.json({ error: "Failed to remove from cart" }, { status: 500 });

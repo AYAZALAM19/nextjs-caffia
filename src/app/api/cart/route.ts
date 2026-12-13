@@ -20,7 +20,7 @@ export async function GET(request: Request) {
     });
 
     const data = await res.json();
-    return NextResponse.json(data);
+    return NextResponse.json(data, { status: res.status });
   } catch (error) {
     console.error("Error fetching cart:", error);
     return NextResponse.json({ error: "Failed to fetch cart" }, { status: 500 });
@@ -51,9 +51,9 @@ export async function POST(request: Request) {
     });
 
     const data = await res.json();
-    return NextResponse.json(data);
+    return NextResponse.json(data, { status: res.status });
   } catch (error) {
     console.error("Error adding to cart:", error);
     return NextResponse.json({ error: "Failed to add to cart" }, { status: 500 });
   }
-}
+}

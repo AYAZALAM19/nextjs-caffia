@@ -5,6 +5,7 @@ import { useCartStore } from "@/lib/stores/cartStore";
 import Image from '@/components/ui/AppImage';
 import { useState } from "react";
 import { introText } from "@/lib/product-jsonld";
+import { galleryImages } from "@/lib/product-gallery";
 import { variantImage } from "@/lib/variant-image";
 import { useSession } from "next-auth/react";
 import { toast } from "@/components/ui/sonner";
@@ -23,6 +24,7 @@ export default function ProductDetail({ productdetails }: ProductDetailsProps) {
   const [mainImage, setMainImage] = useState<string>(
     variantImage(productdetails.variants[0], defaultImage)
   );
+  const gallery = galleryImages(defaultImage, productdetails.images);
   const { status } = useSession();
 
   const addItemToCart = useCartStore((state) => state.addItemToCart);
@@ -31,28 +33,41 @@ export default function ProductDetail({ productdetails }: ProductDetailsProps) {
     <div className="lg:max-w-7xl mx-auto my-6">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
         {/* LEFT: Product Images */}
-        <div>
-          <div className=" flex">
-            {productdetails.images && productdetails.images.length > 0 && (
-              <div className=" gap-4 ">
-                {productdetails.images.slice(0, 3).map((img, i) => (
+        <div className="flex flex-col-reverse lg:flex-row gap-3 lg:gap-4 lg:items-start">
+          {gallery.length > 1 && (
+            <div
+              className="flex lg:flex-col gap-2.5 overflow-x-auto lg:overflow-x-visible lg:overflow-y-auto lg:max-h-[30rem] p-1 -m-1 snap-x"
+              role="list"
+              aria-label={`${productdetails.name} photos`}
+            >
+              {gallery.map((img, i) => (
+                <button
+                  key={img}
+                  type="button"
+                  role="listitem"
+                  onClick={() => setMainImage(img)}
+                  aria-label={`Show photo ${i + 1} of ${gallery.length}`}
+                  aria-current={mainImage === img}
+                  className={`shrink-0 snap-start overflow-hidden rounded-xl border bg-white h-16 w-16 sm:h-20 sm:w-20 lg:h-24 lg:w-24 transition-all ${mainImage === img ? "border-caffia ring-2 ring-caffia/50" : "opacity-80 hover:opacity-100"}`}
+                >
                   <Image
-                    key={i}
                     src={img}
                     alt={`${productdetails.name} instant coffee by Caffia – photo ${i + 1}`}
-                    width={100}
-                    height={100}
-                    onClick={() => setMainImage(img)}
-                    className={`rounded-xl lg:block hidden m-1.5 cursor-pointer hover:scale-105 border h-24 w-24 transition-transform shadow-sm ${mainImage === img ? "border-caffia ring-2 ring-caffia/50" : ""}`}
+                    width={96}
+                    height={96}
+                    className="h-full w-full object-cover"
                   />
-                ))}
-              </div>
-            )}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="flex-1 w-full overflow-hidden rounded-3xl border bg-white shadow-md aspect-square lg:max-w-[32rem] mx-auto">
             <Image
               src={mainImage}
-              width={400}
-              height={600}
-              className="rounded-3xl border mx-auto shadow-md h-40 lg:h-80 w-auto object-cover"
+              width={800}
+              height={800}
+              priority
+              className="h-full w-full object-contain"
               alt={`${productdetails.name} instant coffee by Caffia Coffee`}
             />
           </div>

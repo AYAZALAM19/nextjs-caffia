@@ -7,6 +7,8 @@ import CartItems from "./components/CartItems";
 import { useCartStore } from "@/lib/stores/cartStore";
 import Breadcrumb from "@/components/layout/Breadcrumb";
 import OrderSummary from "./components/CartOrderSummary";
+import { itemsFromCart, trackEcommerce } from "@/lib/analytics/ga4";
+import { useTrackOnce } from "@/lib/analytics/use-track-once";
 
 export default function CartPage() {
 
@@ -15,6 +17,8 @@ export default function CartPage() {
   const [addresses, setAddresses] = useState<any[]>([]);
   const cart = useCartStore((state) => state.cartData?.items) || [];
   console.log("data of cart ", cart);
+
+  useTrackOnce(cart.length > 0 ? "cart" : null, () => trackEcommerce("view_cart", itemsFromCart(cart)));
 
   return (
     <>

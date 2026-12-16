@@ -24,6 +24,8 @@ import {
   type CheckoutOrder,
   type RazorpaySuccess,
 } from "@/lib/razorpay-checkout";
+import { itemsFromCart, rememberPendingPurchase, trackEcommerce } from "@/lib/analytics/ga4";
+import { useTrackOnce } from "@/lib/analytics/use-track-once";
 
 export default function Checkout() {
   const router = useRouter();
@@ -51,6 +53,8 @@ export default function Checkout() {
     setValue("addressId", id);
   }, [setValue]);
 
+  useTrackOnce(cart.length > 0 ? "checkout" : null, () => trackEcommerce("begin_checkout", itemsFromCart(cart)));
+
   async function OnSubmit(formData: CheckoutFormData) {
     if (!selectedAddressId) {
       toast.error("Please select a shipping address");
@@ -63,6 +67,16 @@ export default function Checkout() {
         toast.error("Razorpay SDK failed to load");
         return;
       }
+
+      // Taken before the order is placed, which empties the cart on the backend
+      const gaItems = itemsFromCart(cart);
+      let paymentInfoTracked = false;
+      // Razorpay's modal only tells us a method was submitted when the payment succeeds or fails
+      const trackPaymentInfo = () => {
+        if (paymentInfoTracked) return;
+        paymentInfoTracked = true;
+        trackEcommerce("add_payment_info", gaItems);
+      };
 
       const response = await fetch('/api/checkout', {
         method: "POST",
@@ -84,6 +98,7 @@ export default function Checkout() {
       const options = buildRazorpayOptions(orderData, {
         onDismiss: () => toast.info("Payment cancelled. You have not been charged."),
         onSuccess: async (paymentResponse: RazorpaySuccess) => {
+          trackPaymentInfo();
           try {
             const verifyRes = await fetch('/api/checkout/verify', {
               method: "POST",
@@ -99,6 +114,8 @@ export default function Checkout() {
             
             if (verifyRes.ok) {
               toast.success("Payment Successful!");
+              // The thank-you page sends `purchase` for this order, once
+              rememberPendingPurchase(orderData.publicOrderCode);
               useCartStore.setState({ 
                 orderPlaced: true,
                 lastOrder: orderData 
@@ -117,6 +134,7 @@ export default function Checkout() {
       const paymentObject = new (window as any).Razorpay(options);
       // Card decline, UPI timeout waghera: modal khula rehta hai (customer retry kar sakta hai), hum reason dikha dete hain
       paymentObject.on("payment.failed", (response: any) => {
+        trackPaymentInfo();
         toast.error(paymentFailureMessage(response));
       });
       paymentObject.open();

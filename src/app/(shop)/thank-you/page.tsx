@@ -6,6 +6,7 @@ import CheckoutOrderSummary from "../checkout/components/CheckoutOrderSummary";
 import { useCartStore } from "@/lib/stores/cartStore";
 import { useRouter, useSearchParams } from "next/navigation";
 import { orderAmounts } from "@/lib/shipping";
+import { trackPurchase } from "@/lib/analytics/ga4";
 
 const ThankYouContent = () => {
   const { clearCart, resetOrderPlaced } = useCartStore();
@@ -28,6 +29,7 @@ const ThankYouContent = () => {
         const response = await fetch(`/api/orders/thankyou?orderId=${orderId}`);
         if (response.ok) {
           const data = await response.json();
+          trackPurchase(data);
           // Map backend data to UI expectations
           const mappedOrder = {
             id: data.publicOrderCode,

@@ -9,6 +9,7 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import Clarity from "@/components/analytics/Clarity";
+import InternalTraffic from "@/components/analytics/InternalTraffic";
 import JsonLd from "@/components/seo/JsonLd";
 import { site, absoluteUrl, merchantReturnPolicy } from "@/lib/site";
 
@@ -103,6 +104,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${fraunces.variable} ${manrope.variable}`}>
       <body className="min-h-screen bg-cream text-espresso">
+        {/* Before GA so that internal visits are marked from the first page_view */}
+        <InternalTraffic />
         <JsonLd data={organizationJsonLd} />
         <Providers>
           <Header />

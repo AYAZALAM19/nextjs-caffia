@@ -9,6 +9,8 @@ import { galleryImages } from "@/lib/product-gallery";
 import { variantImage } from "@/lib/variant-image";
 import { useSession } from "next-auth/react";
 import { toast } from "@/components/ui/sonner";
+import { toItem, trackEcommerce } from "@/lib/analytics/ga4";
+import { useTrackOnce } from "@/lib/analytics/use-track-once";
 
 interface ProductDetailsProps {
   productdetails: ProductDetailsResponse;
@@ -28,6 +30,14 @@ export default function ProductDetail({ productdetails }: ProductDetailsProps) {
   const { status } = useSession();
 
   const addItemToCart = useCartStore((state) => state.addItemToCart);
+
+  useTrackOnce(productdetails.id, () => {
+    const v = productdetails.variants[0];
+    if (!v) return;
+    trackEcommerce("view_item", [
+      toItem({ variantId: v.id, sku: v.sku, name: productdetails.name, weightGrams: v.weightGrams, price: v.price, quantity: 1 }),
+    ]);
+  });
 
   return (
     <div className="lg:max-w-7xl mx-auto my-6">

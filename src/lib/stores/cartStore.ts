@@ -3,6 +3,7 @@ import { signOut } from "next-auth/react";
 import { toast } from "@/components/ui/sonner";
 import { useLoginUi } from "@/lib/stores/loginUiStore";
 import { persist } from "zustand/middleware";
+import { itemsFromCart, trackEcommerce } from "@/lib/analytics/ga4";
 
 export interface cartItem {
   id: number;
@@ -71,6 +72,12 @@ export interface CartStore{
   showToast: (message: string | null, image?: string| null) => void
 }
 
+// Reads price and name from the refreshed cart, since the add response does not carry them
+function trackAddToCart(cart: cartItem | null, variantId: number, quantity: number) {
+  const line = cart?.items?.find((item) => item.variantId === variantId);
+  if (line) trackEcommerce("add_to_cart", itemsFromCart([{ ...line, quantity }]));
+}
+
 const SESSION_EXPIRED = "Your session expired. Please login again.";
 
 // Backend answers 401 "Invalid Token" once the login is older than its token. Tell the customer,
@@ -127,6 +134,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
       if (!(await checkCartResponse(response, "Could not add to cart. Please try again."))) return;
       toast.success("Added to cart");
       await get().fetchCart();
+      trackAddToCart(get().cartData, data.variantId, data.quantity);
     }
     catch(error){
       console.log(error);
@@ -151,6 +159,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
   },
   updateItemQuantity: async(variantId: number,quantity: number) =>{
     try{
+      const before = get().cartData?.items?.find((item) => item.variantId === variantId)?.quantity;
       const response = await fetch(`/api/cart/items/${variantId}`,{
         method: "PUT",
         headers: {
@@ -160,6 +169,8 @@ export const useCartStore = create<CartStore>((set, get) => ({
       });
       if (!(await checkCartResponse(response, "Could not update the cart. Please try again."))) return;
       await get().fetchCart()
+      // The + button is also an add to cart
+      if (before !== undefined && quantity > before) trackAddToCart(get().cartData, variantId, quantity - before);
     }
     catch(error){
       console.log(error);

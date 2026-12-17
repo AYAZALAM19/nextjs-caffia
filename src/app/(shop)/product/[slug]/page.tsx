@@ -11,17 +11,11 @@ import { getProductContent } from "@/lib/product-seo";
 import ProductContent from "@/components/ProductContent";
 import CoffeeCard from "@/components/CoffeeCard";
 import { getProducts } from "@/lib/api/products";
+import { legacyProductTarget } from "@/lib/product-redirect";
+import { displayName } from "@/lib/product-names";
 
 interface ProductsPageProps {
   params: Promise<{ slug: string }>
-};
-
-// Old product URLs. Only redirected once the old product is gone from the backend (404), so
-// deploying this before or after the slug rename in the admin is safe either way. A plain
-// next.config redirect would break the page while the backend still serves the old slug.
-const legacySlugs: Record<string, string> = {
-  "og-bundle-turkish-hazelnut-50gms-french-vanilla-50gms-original-classic-50-gms": "og-bundle-coffee-combo",
-  "instant-coffee-combo-pack-of-3": "og-bundle-coffee-combo",
 };
 
 // Called by both generateMetadata and the page; Next memoizes the identical fetch per request
@@ -34,8 +28,9 @@ export async function getProduct(slug: string): Promise<ProductDetailsResponse> 
     cache: 'no-store'
   });
   if (!res.ok) {
-    // e.g. /product/French-vanilla after its 50g variant was merged into french-vanilla
-    if (res.status === 404 && legacySlugs[slug]) permanentRedirect(`/product/${legacySlugs[slug]}`);
+    // Old URLs (see legacyProductSlugs) go to the live product in one hop, once the old slug is gone
+    const legacyTarget = legacyProductTarget(slug);
+    if (res.status === 404 && legacyTarget) permanentRedirect(`/product/${legacyTarget}`);
     if (res.status === 404 && slug !== canonicalSlug(slug)) permanentRedirect(`/product/${canonicalSlug(slug)}`);
     notFound();
   }
@@ -103,10 +98,10 @@ export default async function ProductsPage({ params }: ProductsPageProps) {
           separator={<ChevronRight size={14} />}
           items={[
             { label: "Shop", href: "/product" },
-            { label: productData.name, href: `/product/${slug}` },
+            { label: displayName(productData.slug, productData.name), href: `/product/${slug}` },
           ]}
         />
-        <ProductDetail productdetails={productData} />
+        <ProductDetail productdetails={productData} intro={getProductContent(productData.slug)?.intro} />
       </div>
       <ProductContent product={productData} content={getProductContent(productData.slug)} />
       {related.length > 0 && (

@@ -2,6 +2,7 @@
 import type { ProductDetailsResponse } from "@/lib/types/product";
 import { absoluteUrl, merchantReturnPolicy, site, standardShippingDetails } from "@/lib/site";
 import { getProductContent } from "@/lib/product-seo";
+import { displayName } from "@/lib/product-names";
 
 // One URL per product: canonical is always the lowercase slug
 export const canonicalSlug = (slug: string) => slug.toLowerCase();
@@ -45,7 +46,7 @@ export function productJsonLd(product: ProductDetailsResponse, slug: string) {
     {
       "@context": "https://schema.org",
       "@type": "Product",
-      name: product.name,
+      name: getProductContent(slug)?.schemaName ?? product.name,
       description: safeSeoText(product.seoDescription, getProductContent(slug)?.description || summarize(product.description, 5000), product.is100Arabica) || undefined,
       image: images,
       url,
@@ -72,7 +73,7 @@ export function productJsonLd(product: ProductDetailsResponse, slug: string) {
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
         { "@type": "ListItem", position: 2, name: "Shop", item: absoluteUrl("/product") },
-        { "@type": "ListItem", position: 3, name: product.name, item: url },
+        { "@type": "ListItem", position: 3, name: displayName(slug, product.name), item: url },
       ],
     },
   ];

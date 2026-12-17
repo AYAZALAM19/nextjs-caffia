@@ -4,7 +4,7 @@ import { getImageProps } from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cloudinaryLoader, isCloudinaryUrl } from "@/components/ui/AppImage";
 import type { Banner } from "@/lib/api/banners";
 
@@ -95,41 +95,9 @@ export default function BannerSlider({ banners }: { banners: Banner[] }) {
       >
         {banners.map((banner, i) => {
           const active = i === index;
-          const hasText = banner.showText && (banner.title || banner.subtitle || banner.description || banner.buttonText);
-          const wholeSlideLink = banner.linkUrl && !banner.buttonText;
-
-          const slide = (
-            <>
-              <BannerImage banner={banner} first={i === 0} />
-
-              {hasText ? (
-                <>
-                  <div className="absolute inset-0 bg-gradient-to-t from-espresso/80 via-espresso/30 to-transparent md:bg-gradient-to-r md:from-espresso/80 md:via-espresso/40" />
-                  <div className="absolute inset-0 flex items-end md:items-center">
-                    <div className="max-w-xl px-6 pb-12 md:px-20 md:pb-0">
-                      {banner.subtitle ? (
-                        <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-caramel">{banner.subtitle}</p>
-                      ) : null}
-                      {/* Not an h1: the page's h1 is the sr-only one in app/page.tsx. */}
-                      <h2 className="font-heading text-3xl leading-tight text-cream md:text-5xl">{banner.title}</h2>
-                      {banner.description ? (
-                        <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-crema/90 md:text-lg">{banner.description}</p>
-                      ) : null}
-                      {banner.buttonText && banner.linkUrl ? (
-                        <BannerLink
-                          href={banner.linkUrl}
-                          className="group mt-6 inline-flex items-center gap-2 rounded-full bg-caffia px-6 py-3 text-sm font-semibold text-cream shadow-lg transition-colors hover:bg-caffia-dark"
-                        >
-                          {banner.buttonText}
-                          <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
-                        </BannerLink>
-                      ) : null}
-                    </div>
-                  </div>
-                </>
-              ) : null}
-            </>
-          );
+          // The picture carries its own wording, so nothing is drawn over it. The title and subtitle
+          // stay available as the image's alt text (see BannerImage).
+          const slide = <BannerImage banner={banner} first={i === 0} />;
 
           return (
             <div
@@ -141,8 +109,8 @@ export default function BannerSlider({ banners }: { banners: Banner[] }) {
               inert={!active}
               className={`absolute inset-0 transition-opacity duration-700 ${active ? "opacity-100" : "pointer-events-none opacity-0"}`}
             >
-              {wholeSlideLink ? (
-                <BannerLink href={banner.linkUrl!} label={banner.title} className="absolute inset-0 block">
+              {banner.linkUrl ? (
+                <BannerLink href={banner.linkUrl} label={banner.title} className="absolute inset-0 block">
                   {slide}
                 </BannerLink>
               ) : (

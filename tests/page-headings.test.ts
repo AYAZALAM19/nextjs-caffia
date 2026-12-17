@@ -19,18 +19,49 @@ const noSkips = (html: string) => levels(html).every((l, i, a) => i === 0 || l <
 describe("shop page /product", () => {
   it("has the agreed metadata, h1 and h2 sections", async () => {
     const mod = await import("@/app/(shop)/product/page");
-    expect((mod.metadata as any).title.absolute).toBe("Buy Instant Coffee Powder Online in India | Caffia");
-    expect(mod.metadata.description).toBe("Shop Caffia instant coffee powder online: French Vanilla, Turkish Hazelnut, Original Classic, Agglo Classic and Extra Strong. Delivered across India.");
+    expect((mod.metadata as any).title.absolute).toBe("Buy Classic & Flavoured Instant Coffee Online | Caffia");
+    expect(mod.metadata.description).toBe("Shop flavoured and classic instant coffee powder from Caffia: French Vanilla, Turkish Hazelnut, Original Classic, Agglo and Extra Strong. Delivery across India.");
     const html = renderToStaticMarkup(await mod.default());
-    expect(tags(html, "h1")).toEqual(["Instant Coffee Powder – Shop All Flavours"]);
+    expect(tags(html, "h1")).toEqual(["Instant Coffee Powder: Classic &amp; Flavoured"]);
     expect(tags(html, "h2")).toEqual([
       "All Caffia instant coffees",
+      "Flavoured instant coffee",
       "Which Caffia coffee is right for you?",
       "Freeze dried vs agglomerated instant coffee",
       "Instant coffee FAQs",
     ]);
     expect(html).toContain("<table");
     expect(noSkips(html)).toBe(true);
+  });
+
+  it("explains the two flavoured coffees right after the product grid, with links", async () => {
+    const mod = await import("@/app/(shop)/product/page");
+    const html = renderToStaticMarkup(await mod.default());
+    const section = html.slice(html.indexOf("Flavoured instant coffee</h2>"), html.indexOf("Which Caffia coffee"));
+    expect(section.replace(/<[^>]+>/g, "")).toContain(
+      "Caffia makes two flavoured instant coffees, and both are freeze dried. French Vanilla is creamy and smooth. Turkish Hazelnut is nutty and rich. Both work hot or cold. Want to try them together? The combo pack has both, plus Original Classic."
+    );
+    for (const href of ["/product/french-vanilla", "/product/turkish-hazelnut", "/product/pack"]) expect(section).toContain(`href="${href}"`);
+  });
+
+  it("fills the empty Type cells", async () => {
+    const mod = await import("@/app/(shop)/product/page");
+    const html = renderToStaticMarkup(await mod.default());
+    const row = (name: string) => html.match(new RegExp(`<tr><th[^>]*>(?:<a[^>]*>)?${name}[^]*?</tr>`))![0].replace(/<[^>]+>/g, "|");
+    expect(row("French Vanilla")).toContain("Freeze dried");
+    expect(row("Turkish Hazelnut")).toContain("Freeze dried");
+    expect(row("Agglo Classic")).toContain("Agglomerated");
+    expect(html).not.toContain("<td class=\"p-4\">—</td>");
+  });
+
+  it("has ItemList, BreadcrumbList and FAQPage JSON-LD, all valid JSON", async () => {
+    const mod = await import("@/app/(shop)/product/page");
+    const html = renderToStaticMarkup(await mod.default());
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1].replace(/\\u003c/g, "<")));
+    const types = blocks.flatMap((b) => (Array.isArray(b) ? b : [b])).map((b) => b["@type"]);
+    expect(types).toEqual(expect.arrayContaining(["ItemList", "BreadcrumbList", "FAQPage"]));
+    const list = blocks.flat().find((b: any) => b["@type"] === "ItemList");
+    expect(list.itemListElement[0]).toMatchObject({ "@type": "ListItem", position: 1, url: "https://caffia.in/product/french-vanilla" });
   });
 });
 

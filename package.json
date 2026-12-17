@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "type-check": "tsc --noEmit",
-    "test": "node scripts/run-tests.mjs"
+    "test": "node scripts/run-tests.mjs",
+    "check:links": "node scripts/check-links.mjs"
   },
   "dependencies": {
     "@google-pay/button-react": "^3.1.0",

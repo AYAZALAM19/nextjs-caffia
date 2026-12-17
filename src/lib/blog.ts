@@ -1,5 +1,6 @@
 // Static blog until a CMS exists. Each post answers one "how to" search and links to one
 // product, so posts and product pages don't compete for the same keywords.
+import { PRODUCT_SLUGS as SLUG } from "@/lib/product-slugs";
 
 export type BlogSection = {
   heading: string;
@@ -31,7 +32,7 @@ export const posts: BlogPost[] = [
     description:
       "Make thick, frothy cold coffee at home with instant coffee, milk and ice. Easy recipe with exact quantities, with or without a blender.",
     date: "2026-12-05",
-    productSlug: "original-classic",
+    productSlug: SLUG.originalClassic,
     productName: "Original Classic",
     intro:
       "You don't need a coffee machine for a good cold coffee. With instant coffee, cold milk and a few ice cubes, one glass takes about five minutes.",
@@ -100,7 +101,7 @@ export const posts: BlogPost[] = [
     description:
       "How to make a café-style vanilla latte at home without an espresso machine, using vanilla instant coffee, hot milk and a simple whisk.",
     date: "2026-12-05",
-    productSlug: "french-vanilla",
+    productSlug: SLUG.frenchVanilla,
     productName: "French Vanilla",
     intro:
       "A latte is mostly milk with a strong shot of coffee underneath. A small amount of hot water and flavoured instant coffee can stand in for the espresso shot.",
@@ -144,7 +145,7 @@ export const posts: BlogPost[] = [
     description:
       "What hazelnut coffee tastes like and how to make it at home: one hot recipe and one iced recipe using hazelnut instant coffee.",
     date: "2026-12-05",
-    productSlug: "turkish-hazelnut",
+    productSlug: SLUG.turkishHazelnut,
     productName: "Turkish Hazelnut",
     intro:
       "Hazelnut coffee has a nutty, slightly sweet aroma on top of the usual coffee taste. It works well both with milk and over ice.",
@@ -186,7 +187,7 @@ export const posts: BlogPost[] = [
     description:
       "Get a strong, full-bodied cup at home: the right coffee-to-water ratio, water temperature, and what chicory adds to instant coffee.",
     date: "2026-12-05",
-    productSlug: "extra-strong",
+    productSlug: SLUG.extraStrong,
     productName: "Extra Strong",
     intro:
       "A stronger cup is not just about adding more powder. The blend, the amount of liquid and the water temperature all change how bold the coffee tastes.",

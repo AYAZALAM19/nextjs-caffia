@@ -3,6 +3,7 @@ import Image from '@/components/ui/AppImage';
 import Link from 'next/link'
 import { ProductResponse } from '@/lib/types/product'
 import AddToCart from './ui/AddToCart'
+import { displayName } from '@/lib/product-names'
 
 interface ProductCardProps {
   product: ProductResponse
@@ -11,13 +12,14 @@ interface ProductCardProps {
 function CoffeeCard({ product }: ProductCardProps) {
   const weight = product.defaultVariant?.weightGrams
   const outOfStock = product.totalStock === 0
+  const name = displayName(product.slug, product.name)
 
   return (
     <article className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-latte/70 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-espresso/10">
       <Link href={`/product/${product.slug}`} className="relative block aspect-square overflow-hidden bg-crema">
         <Image
           src={product.imageUrl}
-          alt={`${product.name} instant coffee by Caffia`}
+          alt={`${name} instant coffee by Caffia`}
           fill
           sizes="(min-width: 1024px) 25vw, 50vw"
           className="object-cover transition-transform duration-700 group-hover:scale-105"
@@ -37,7 +39,7 @@ function CoffeeCard({ product }: ProductCardProps) {
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         <Link href={`/product/${product.slug}`}>
           <h3 className="line-clamp-2 font-heading text-base leading-snug text-espresso transition-colors group-hover:text-caffia sm:text-lg">
-            {product.name}
+            {name}
           </h3>
         </Link>
 

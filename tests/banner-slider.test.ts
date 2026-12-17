@@ -61,4 +61,17 @@ describe("BannerSlider", () => {
   it("does not add a second h1 to the homepage", () => {
     expect(render([banner(1, { showText: true })])).not.toContain("<h1");
   });
+
+  it("draws no text on top of the picture, but keeps the alt text and the link", () => {
+    const html = render([
+      banner(1, { showText: true, title: "Instant Coffee", subtitle: "Offer", description: "Some words", buttonText: "Shop now", linkUrl: "/product" }),
+    ]);
+    expect(html).not.toMatch(/<h[1-6]/);
+    expect(html).not.toContain(">Instant Coffee<");
+    expect(html).not.toContain("Some words");
+    expect(html).not.toContain("Shop now");
+    expect(html).not.toContain("bg-gradient-to");
+    expect(html).toContain('href="/product"');
+    expect(imgs(html)[0]).toContain('alt="Instant Coffee - Offer"');
+  });
 });

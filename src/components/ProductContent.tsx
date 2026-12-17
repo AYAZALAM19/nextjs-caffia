@@ -1,4 +1,6 @@
+import Link from "next/link";
 import Faq from "@/components/Faq";
+import { displayName } from "@/lib/product-names";
 import { sanitizeHtml } from "@/lib/sanitize";
 import type { ProductContent as Content } from "@/lib/product-seo";
 import type { ProductDetailsResponse } from "@/lib/types/product";
@@ -16,8 +18,10 @@ const DETAIL_ROWS: [string, string][] = [
 ];
 const norm = (key: string) => key.toLowerCase().replace(/[\s_-]/g, "");
 
-function detailRows(product: ProductDetailsResponse) {
+function detailRows(product: ProductDetailsResponse, fallback?: Record<string, string>) {
   const given = new Map(Object.entries(product.details ?? {}).map(([k, v]) => [norm(k), (v ?? "").toString().trim()]));
+  // The admin's value wins; the repo fallback only fills what is empty
+  for (const [k, v] of Object.entries(fallback ?? {})) if (!given.get(norm(k))) given.set(norm(k), v);
   // Weight comes from the real variants unless the details column says otherwise
   if (!given.get("weight")) {
     const weights = product.variants.filter((v) => v.isActive).map((v) => `${v.weightGrams}g`);
@@ -29,12 +33,13 @@ function detailRows(product: ProductDetailsResponse) {
 const lines = (text?: string | null) => (text ?? "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
 
 export default function ProductContent({ product, content }: { product: ProductDetailsResponse; content?: Content }) {
-  const name = product.name;
+  const name = displayName(product.slug ?? "", product.name);
   const fallbackRecipe = (title: string) => content?.howToMake?.find((r) => r.title.toLowerCase().includes(title))?.steps ?? [];
   const hot = lines(product.howToHot).length ? lines(product.howToHot) : fallbackRecipe("hot");
   const cold = lines(product.howToCold).length ? lines(product.howToCold) : fallbackRecipe("cold");
-  const rows = detailRows(product);
-  const about = product.aboutHtml?.trim() ? sanitizeHtml(product.aboutHtml) : null;
+  const rows = detailRows(product, content?.details);
+  const aboutSource = product.aboutHtml?.trim() ? product.aboutHtml : content?.aboutHtml;
+  const about = aboutSource?.trim() ? sanitizeHtml(aboutSource) : null;
   const description = product.description?.trim();
   const faqs = product.faqs?.length ? product.faqs : content?.faq;
 
@@ -72,6 +77,16 @@ export default function ProductContent({ product, content }: { product: ProductD
             )}
           </div>
         </section>
+      )}
+
+      {content?.recipe && (
+        <p className="page-container -mt-6 mb-12 leading-relaxed text-roast lg:max-w-4xl">
+          {content.recipe.lead}{" "}
+          <Link href={content.recipe.href} className="font-semibold text-caffia underline underline-offset-2 hover:text-caffia-dark">
+            {content.recipe.label}
+          </Link>
+          .
+        </p>
       )}
 
       {rows.length > 0 && (

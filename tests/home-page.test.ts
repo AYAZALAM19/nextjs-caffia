@@ -21,6 +21,15 @@ describe("homepage", () => {
     expect(h(html, "h1")).toEqual(["Premium instant coffee, cafe-style at home."]);
   });
 
+  it("shows the h1 to visitors, right after the banner", async () => {
+    const html = renderToStaticMarkup(await (await import("@/app/page")).default());
+    const h1 = html.match(/<h1[^>]*>/)![0];
+    expect(h1).not.toContain("sr-only");
+    expect(html).not.toContain("sr-only");
+    // nothing but the banner (mocked to render nothing) comes before it
+    expect(html.indexOf("<h1")).toBeLessThan(html.indexOf("<h2"));
+  });
+
   it("has the H2 sections in the agreed order", async () => {
     const html = renderToStaticMarkup(await (await import("@/app/page")).default());
     expect(h(html, "h2")).toEqual([

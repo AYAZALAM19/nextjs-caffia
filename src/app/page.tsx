@@ -24,9 +24,13 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* The page's single h1. The visible hero was replaced by the banner slider; keep this for SEO. */}
-      <h1 className="sr-only">Premium instant coffee, cafe-style at home.</h1>
       <BannerSlider banners={banners} />
+      {/* The page's single h1, shown under the banner (the banner pictures carry their own text). */}
+      <section className="page-container pt-10 text-center md:pt-14">
+        <h1 className="mx-auto max-w-3xl font-heading text-3xl leading-tight text-espresso md:text-4xl lg:text-5xl">
+          Premium instant coffee, cafe-style at home.
+        </h1>
+      </section>
       <TrustBar />
       {/* <BestOptions /> */}
       <PremiumCollection />

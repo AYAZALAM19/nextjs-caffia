@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import SectionHeading from "./SectionHeading";
+import { PRODUCT_SLUGS as SLUG, productPath } from "@/lib/product-slugs";
 
 // Taste lines only use what the client has confirmed about each blend.
 const flavours = [
-  { slug: "french-vanilla", name: "French Vanilla", text: "Smooth vanilla coffee, hot or cold." },
-  { slug: "turkish-hazelnut", name: "Turkish Hazelnut", text: "A nutty, chocolatey hazelnut flavour." },
-  { slug: "original-classic", name: "Original Classic", text: "Smooth medium roast for every kind of cup." },
-  { slug: "extra-strong", name: "Extra Strong", text: "Our boldest blend: 70% coffee and 30% chicory." },
+  { slug: SLUG.frenchVanilla, name: "French Vanilla", text: "Smooth vanilla coffee, hot or cold." },
+  { slug: SLUG.turkishHazelnut, name: "Turkish Hazelnut", text: "A nutty, chocolatey hazelnut flavour." },
+  { slug: SLUG.originalClassic, name: "Original Classic", text: "Smooth medium roast for every kind of cup." },
+  { slug: SLUG.extraStrong, name: "Extra Strong", text: "Our boldest blend: 70% coffee and 30% chicory." },
 ];
 
 export default function FlavourCards() {
@@ -22,7 +23,7 @@ export default function FlavourCards() {
         {flavours.map((f) => (
           <li key={f.slug}>
             <Link
-              href={`/product/${f.slug}`}
+              href={productPath(f.slug)}
               className="group flex h-full flex-col rounded-2xl border border-latte bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-espresso/10"
             >
               <h3 className="font-heading text-2xl text-espresso group-hover:text-caffia">{f.name}</h3>

@@ -14,9 +14,11 @@ import { useTrackOnce } from "@/lib/analytics/use-track-once";
 
 interface ProductDetailsProps {
   productdetails: ProductDetailsResponse;
+  /** Replaces the first phrases of the (marketplace style) description under the price */
+  intro?: string;
 }
 
-export default function ProductDetail({ productdetails }: ProductDetailsProps) {
+export default function ProductDetail({ productdetails, intro }: ProductDetailsProps) {
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant>(productdetails.variants[0]);
   const [quantity, setQuantity] = useState(1);
   const defaultImage =
@@ -105,7 +107,7 @@ export default function ProductDetail({ productdetails }: ProductDetailsProps) {
 
           {/* Description */}
           <p className="text-gray-700 font-semibold leading-relaxed pb-3 border-b border-gray-300">
-            {introText(productdetails.description)}
+            {intro || introText(productdetails.description)}
           </p>
 
           {/* Variants Selector */}

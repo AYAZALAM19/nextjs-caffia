@@ -13,10 +13,10 @@ export default function AboutCaffia() {
   return (
     <section className="page-container grid items-center gap-12 py-16 md:py-24 lg:grid-cols-2 lg:gap-20">
       <div className="relative order-2 lg:order-1">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem]">
+        <div className="relative aspect-square overflow-hidden rounded-[2rem]">
           <Image
-            src="/assets/images/about_product/packeg_of_product.jpg"
-            alt="Coffee pack surrounded by fresh coffee leaves and roasted beans"
+            src="/assets/images/about_product/caffia-flavours.webp"
+            alt="Caffia instant coffee jars in French Vanilla, Turkish Hazelnut and Original Classic flavours"
             fill
             sizes="(min-width: 1024px) 45vw, 100vw"
             className="object-cover"

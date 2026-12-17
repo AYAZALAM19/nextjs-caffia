@@ -16,6 +16,15 @@ describe("homepage", () => {
   });
 });
 
+describe("homepage About Caffia image", () => {
+  it("shows the Caffia jars photo, in a square frame so the caption is not cropped", async () => {
+    const html = renderToStaticMarkup(createElement((await import("@/components/landing/AboutCaffia")).default));
+    expect(html).toContain(encodeURIComponent("/assets/images/about_product/caffia-flavours.webp"));
+    expect(html).toContain("aspect-square");
+    expect(html).toMatch(/alt="[^"]*Caffia[^"]*"/);
+  });
+});
+
 describe("About page", () => {
   it("makes none of the made-up claims", async () => {
     const out = text((await import("@/app/(static)/about/page")).default);

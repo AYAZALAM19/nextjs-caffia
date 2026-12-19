@@ -13,6 +13,8 @@ import CoffeeCard from "@/components/CoffeeCard";
 import { getProducts } from "@/lib/api/products";
 import { legacyProductTarget } from "@/lib/product-redirect";
 import { displayName } from "@/lib/product-names";
+import { getReviews } from "@/lib/reviews";
+import ProductReviews from "@/components/ProductReviews";
 
 interface ProductsPageProps {
   params: Promise<{ slug: string }>
@@ -83,6 +85,7 @@ export async function generateMetadata({ params }: ProductsPageProps): Promise<M
 export default async function ProductsPage({ params }: ProductsPageProps) {
   const { slug } = await params;
   const [product, { data: allProducts }] = await Promise.all([getProduct(slug), getProducts()]);
+  const reviews = await getReviews(product.id);
   // The admin's H1 wins; until it is set, use the fallback heading written for this product
   const productData = { ...product, h1: product.h1 || getProductContent(product.slug)?.h1 || null };
   // Other flavours, for internal linking; mixed-case slugs are legacy duplicates that redirect
@@ -92,7 +95,7 @@ export default async function ProductsPage({ params }: ProductsPageProps) {
 
   return (
     <>
-      <JsonLd data={productJsonLd(productData, slug)} />
+      <JsonLd data={productJsonLd(productData, slug, reviews)} />
       <div className="page-container pt-6">
         <Breadcrumb
           separator={<ChevronRight size={14} />}
@@ -104,6 +107,7 @@ export default async function ProductsPage({ params }: ProductsPageProps) {
         <ProductDetail productdetails={productData} intro={getProductContent(productData.slug)?.intro} />
       </div>
       <ProductContent product={productData} content={getProductContent(productData.slug)} />
+      <ProductReviews productId={productData.id} reviews={reviews} />
       {related.length > 0 && (
         <section className="page-container py-16" aria-labelledby="related-heading">
           <h2 id="related-heading" className="mb-8 font-heading text-3xl text-espresso">You may also like</h2>

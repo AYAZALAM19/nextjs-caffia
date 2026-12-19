@@ -11,7 +11,8 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import Clarity from "@/components/analytics/Clarity";
 import InternalTraffic from "@/components/analytics/InternalTraffic";
 import JsonLd from "@/components/seo/JsonLd";
-import { site, absoluteUrl, merchantReturnPolicy } from "@/lib/site";
+import { site } from "@/lib/site";
+import { organizationJsonLd } from "@/lib/organization-jsonld";
 
 // Serif for headings — gives the roastery / premium feel
 const fraunces = Fraunces({
@@ -69,26 +70,8 @@ export const metadata: Metadata = {
 };
 
 // Brand facts for Google and AI engines (knowledge panel, citations)
-const organizationJsonLd = [
-  {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "@id": `${site.url}/#organization`,
-    name: site.name,
-    legalName: site.legalName,
-    alternateName: site.alternateName,
-    url: site.url,
-    logo: {
-      "@type": "ImageObject",
-      url: absoluteUrl("/assets/images/caffia.png"),
-    },
-    image: absoluteUrl("/assets/images/caffia.png"),
-    email: site.email,
-    telephone: site.phone,
-    address: { "@type": "PostalAddress", ...site.address },
-    sameAs: Object.values(site.social).filter(Boolean),
-    hasMerchantReturnPolicy: merchantReturnPolicy,
-  },
+const siteJsonLd = [
+  organizationJsonLd(),
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -106,7 +89,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen bg-cream text-espresso">
         {/* Before GA so that internal visits are marked from the first page_view */}
         <InternalTraffic />
-        <JsonLd data={organizationJsonLd} />
+        <JsonLd data={siteJsonLd} />
         <Providers>
           <Header />
           <main>{children}</main>

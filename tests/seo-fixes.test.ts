@@ -78,9 +78,9 @@ const h2 = (html: string) => [...html.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map((m)
 describe("2.1 / 2.2 Turkish Hazelnut page", () => {
   const c = productContent["turkish-hazelnut"];
 
-  it("has the agreed H1, description and a title that keeps the current wording", () => {
-    expect(c.h1).toBe("Turkish Hazelnut Instant Coffee");
-    expect(c.title).toBe("Turkish Hazelnut Instant Coffee 50g & 100g");
+  it("has the agreed H1, description and a title that leads with Hazelnut Instant Coffee", () => {
+    expect(c.h1).toBe("Hazelnut Instant Coffee Powder (Turkish Hazelnut)");
+    expect(c.title).toBe("Hazelnut Instant Coffee Powder (Turkish Hazelnut)");
     expect(c.description).toBe(
       "Hazelnut instant coffee with a nutty, rich flavour and a smooth medium roast. Freeze dried, good hot or cold. 50g and 100g jars."
     );
@@ -88,7 +88,7 @@ describe("2.1 / 2.2 Turkish Hazelnut page", () => {
 
   it("brings the long content, recipes and FAQs back even when the database row is empty", () => {
     const html = render(emptyHazelnut, "turkish-hazelnut");
-    expect(h2(html)).toEqual(["About Turkish Hazelnut", "How to make Turkish Hazelnut", "Product details", "Turkish Hazelnut FAQs"]);
+    expect(h2(html)).toEqual(["About Turkish Hazelnut", "How to make Turkish Hazelnut", "Product details", "Turkish Hazelnut FAQs", "Related guides"]);
     expect(html).toContain("freeze dried instant coffee with a nutty hazelnut flavour");
     expect(html).toContain("Stir in 1 tablespoon of hot water until dissolved.");
     expect(html).toContain("Fill a glass with ice and add 120 ml of chilled milk.");
@@ -165,7 +165,7 @@ describe("1.4 combo pack naming", () => {
 
 describe("1.5 Original Classic subtitle", () => {
   it("is not called flavoured", () => {
-    expect(productContent["original-classic"].intro).toBe("Freeze Dried Instant Coffee · Medium Roast · No Chicory");
+    expect(productContent["original-classic"].intro).toBe("Original, classic instant coffee · Freeze dried · Medium roast · No chicory");
   });
 });
 

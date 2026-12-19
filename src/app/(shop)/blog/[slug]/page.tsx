@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,7 +7,7 @@ import { ArrowRight, ChevronRight } from "lucide-react";
 import Breadcrumb from "@/components/layout/Breadcrumb";
 import JsonLd from "@/components/seo/JsonLd";
 import Faq from "@/components/Faq";
-import { getPost, posts } from "@/lib/blog";
+import { getPost, posts, recipeJsonLd } from "@/lib/blog";
 import { absoluteUrl, site } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -30,11 +31,13 @@ export default async function BlogPostPage({ params }: Props) {
   if (!post) notFound();
   const url = absoluteUrl(`/blog/${post.slug}`);
   const others = posts.filter((p) => p.slug !== post.slug);
+  const recipe = recipeJsonLd(post);
 
   return (
     <div className="page-container pb-20 pt-6">
       <JsonLd
         data={[
+          ...(recipe ? [recipe] : []),
           {
             "@context": "https://schema.org",
             "@type": "BlogPosting",
@@ -80,9 +83,21 @@ export default async function BlogPostPage({ params }: Props) {
         <p className="mt-3 text-gray-700">
           Try it with{" "}
           <Link href={`/product/${post.productSlug}`} className="font-medium text-caffia underline">
-            Caffia {post.productName} instant coffee
+            {post.productAnchor}
           </Link>
           .
+          {post.alsoProducts && (
+            <>
+              {" "}Prefer a flavour? Try our{" "}
+              {post.alsoProducts.map((p, i) => (
+                <Fragment key={p.slug}>
+                  {i > 0 && " or "}
+                  <Link href={`/product/${p.slug}`} className="font-medium text-caffia underline">{p.anchor}</Link>
+                </Fragment>
+              ))}
+              .
+            </>
+          )}
         </p>
 
         <div className="mt-10 space-y-10">

@@ -4,6 +4,7 @@ import { displayName } from "@/lib/product-names";
 import { sanitizeHtml } from "@/lib/sanitize";
 import type { ProductContent as Content } from "@/lib/product-seo";
 import type { ProductDetailsResponse } from "@/lib/types/product";
+import { posts } from "@/lib/blog";
 
 // Rows of the "Product details" table, in display order. Keys are matched ignoring case,
 // spaces, dashes and underscores, so cups_per_pack and cupsPerPack both work.
@@ -41,7 +42,11 @@ export default function ProductContent({ product, content }: { product: ProductD
   const aboutSource = product.aboutHtml?.trim() ? product.aboutHtml : content?.aboutHtml;
   const about = aboutSource?.trim() ? sanitizeHtml(aboutSource) : null;
   const description = product.description?.trim();
-  const faqs = product.faqs?.length ? product.faqs : content?.faq;
+  const baseFaqs = (product.faqs?.length ? product.faqs : content?.faq) ?? [];
+  const asked = new Set(baseFaqs.filter((f) => f.a?.trim()).map((f) => f.q.trim().toLowerCase()));
+  const faqs = [...baseFaqs, ...(content?.extraFaqs ?? []).filter((f) => !asked.has(f.q.toLowerCase()))];
+  // Besides the recipe post linked above
+  const guides = posts.filter((post) => content?.guides?.includes(post.slug));
 
   return (
     <>
@@ -106,6 +111,21 @@ export default function ProductContent({ product, content }: { product: ProductD
       )}
 
       <Faq title={`${name} FAQs`} items={faqs} />
+
+      {guides.length > 0 && (
+        <nav className="page-container my-12 lg:max-w-4xl" aria-labelledby="guides-heading">
+          <h2 id="guides-heading" className="mb-3 font-heading text-2xl text-espresso md:text-3xl">Related guides</h2>
+          <ul className="list-disc space-y-2 pl-5">
+            {guides.map((post) => (
+              <li key={post.slug}>
+                <Link href={`/blog/${post.slug}`} className="text-caffia underline underline-offset-2 hover:text-caffia-dark">
+                  {post.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </>
   );
 }

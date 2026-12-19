@@ -20,6 +20,10 @@ export interface ProductContent {
   howToMake?: { title: string; steps: string[] }[];
   ingredients?: string[];
   faq?: ProductFaq[];
+  /** Added after whatever FAQs are shown (admin's or repo's), unless the question is already there. */
+  extraFaqs?: ProductFaq[];
+  /** Blog post slugs listed as "Related guides", besides the one linked by `recipe`. */
+  guides?: string[];
   /** Page heading used until the admin sets one (otherwise the product name is the heading). */
   h1?: string;
   /**
@@ -50,6 +54,11 @@ export interface ProductContent {
 const TODO = "";
 
 const comboContent: ProductContent = {
+  guides: [
+    "hazelnut-coffee-at-home",
+    "vanilla-latte-at-home-without-machine",
+    "how-to-make-cold-coffee-with-instant-coffee",
+  ],
   schemaName: "Caffia OG Bundle Instant Coffee Combo Pack (3 x 50g)",
   title: "Instant Coffee Combo Pack of 3 Flavours (150g)",
   description:
@@ -74,16 +83,26 @@ export const productContent: Record<string, ProductContent> = {
       { q: "How many cups per 100g?", a: TODO },
     ],
     recipe: { lead: "Want a cafe-style cup? Try our", label: "vanilla latte recipe", href: "/blog/vanilla-latte-at-home-without-machine" },
+    intro: "Vanilla coffee powder for hot cups and French vanilla cold coffee. Freeze dried, medium roast.",
+    extraFaqs: [
+      {
+        q: "How do I make French vanilla cold coffee?",
+        a: "Dissolve 1 teaspoon in 1 tablespoon of warm water. Fill a glass with ice, pour in 120 ml of chilled milk and then the coffee. Add sugar to taste and stir, or blend for 30 seconds to make it frothy.",
+      },
+    ],
+    guides: ["how-to-make-cold-coffee-with-instant-coffee"],
   },
   [SLUG.turkishHazelnut]: {
-    title: "Turkish Hazelnut Instant Coffee 50g & 100g",
+    title: "Hazelnut Instant Coffee Powder (Turkish Hazelnut)",
     description:
       "Hazelnut instant coffee with a nutty, rich flavour and a smooth medium roast. Freeze dried, good hot or cold. 50g and 100g jars.",
-    h1: "Turkish Hazelnut Instant Coffee",
+    h1: "Hazelnut Instant Coffee Powder (Turkish Hazelnut)",
+    intro: "Hazelnut coffee powder, freeze dried with a medium roast. Nutty and rich, hot or cold.",
+    guides: ["how-to-make-cold-coffee-with-instant-coffee"],
     // Used while the admin has not filled in the page content for this product (the row had none
     // when the slug changed). Anything the admin saves replaces it.
     aboutHtml:
-      "<p>Caffia Turkish Hazelnut is a freeze dried instant coffee with a nutty hazelnut flavour. The medium roast keeps the cup smooth, so the hazelnut comes through with milk or over ice. You do not need a syrup or a coffee machine.</p>" +
+      "<p>Caffia Turkish Hazelnut is a freeze dried instant coffee with a nutty hazelnut flavour. The medium roast keeps the cup smooth, so the hazelnut comes through with milk or over ice. You do not need a syrup or a coffee machine: the hazelnut coffee powder dissolves straight into your cup.</p>" +
       "<ul><li>Flavour: nutty and rich</li><li>Roast: medium</li><li>Type: freeze dried granules that dissolve easily</li><li>Two sizes: 50g makes up to 25 cups, 100g up to 50 cups</li></ul>",
     details: {
       type: "Freeze dried",
@@ -137,7 +156,7 @@ export const productContent: Record<string, ProductContent> = {
       { q: "Can I make black coffee with it?", a: TODO },
       { q: "How much powder per cup?", a: TODO },
     ],
-    intro: "Freeze Dried Instant Coffee · Medium Roast · No Chicory",
+    intro: "Original, classic instant coffee · Freeze dried · Medium roast · No chicory",
     recipe: { lead: "Want it iced? Try our", label: "cold coffee recipe", href: "/blog/how-to-make-cold-coffee-with-instant-coffee" },
   },
   [SLUG.aggloClassic]: {
@@ -160,6 +179,17 @@ export const productContent: Record<string, ProductContent> = {
       { q: "How strong is it compared to Original Classic?", a: TODO },
     ],
     recipe: { lead: "Want tips for a stronger cup? Read how to", label: "make strong coffee at home", href: "/blog/how-to-make-strong-coffee-at-home" },
+    intro: "Extra strong coffee powder: a strong instant coffee with 70% coffee and 30% chicory for a bold, full-bodied cup.",
+    extraFaqs: [
+      {
+        q: "Is Caffia Extra Strong stronger than regular instant coffee?",
+        a: "It tastes stronger. The 30% chicory gives a darker cup, a heavier body and a bolder, slightly bitter flavour than plain instant coffee. It does not mean more caffeine: chicory has none, so the caffeine comes only from the 70% coffee.",
+      },
+      {
+        q: "What is the coffee to chicory ratio in Caffia Extra Strong?",
+        a: "70:30. It is 70% coffee and 30% chicory.",
+      },
+    ],
   },
   // The combo pack's live slug. Its older slugs redirect here (legacyProductSlugs).
   [SLUG.pack]: comboContent,

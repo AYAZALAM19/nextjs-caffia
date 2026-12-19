@@ -1,6 +1,7 @@
 // Static blog until a CMS exists. Each post answers one "how to" search and links to one
 // product, so posts and product pages don't compete for the same keywords.
 import { PRODUCT_SLUGS as SLUG } from "@/lib/product-slugs";
+import { absoluteUrl, site } from "@/lib/site";
 
 export type BlogSection = {
   heading: string;
@@ -17,23 +18,37 @@ export type BlogPost = {
   date: string;
   productSlug: string;
   productName: string;
+  /** Link text for the product, using the words people search for. */
+  productAnchor: string;
+  /** Other products the post talks about, linked next to the main one. */
+  alsoProducts?: { slug: string; anchor: string }[];
   intro: string;
   sections: BlogSection[];
   faqs: { q: string; a: string }[];
   /** Cover image under public/, drawn for the blog (SVG), and its alt text. */
   image: string;
   imageAlt: string;
+  /** Only where the post has no ingredient list: the quantities its own steps mention. */
+  recipeIngredients?: string[];
+  /** ISO 8601 duration, only where the post states how long it takes. */
+  totalTime?: string;
 };
 
 export const posts: BlogPost[] = [
   {
     slug: "how-to-make-cold-coffee-with-instant-coffee",
+    totalTime: "PT5M",
     title: "How to Make Cold Coffee with Instant Coffee",
     description:
       "Make thick, frothy cold coffee at home with instant coffee, milk and ice. Easy recipe with exact quantities, with or without a blender.",
     date: "2026-12-05",
     productSlug: SLUG.originalClassic,
     productName: "Original Classic",
+    productAnchor: "Caffia Original Classic instant coffee",
+    alsoProducts: [
+      { slug: SLUG.frenchVanilla, anchor: "French vanilla coffee powder" },
+      { slug: SLUG.turkishHazelnut, anchor: "hazelnut coffee powder" },
+    ],
     intro:
       "You don't need a coffee machine for a good cold coffee. With instant coffee, cold milk and a few ice cubes, one glass takes about five minutes.",
     sections: [
@@ -103,6 +118,7 @@ export const posts: BlogPost[] = [
     date: "2026-12-05",
     productSlug: SLUG.frenchVanilla,
     productName: "French Vanilla",
+    productAnchor: "Caffia French Vanilla coffee powder",
     intro:
       "A latte is mostly milk with a strong shot of coffee underneath. A small amount of hot water and flavoured instant coffee can stand in for the espresso shot.",
     sections: [
@@ -147,6 +163,9 @@ export const posts: BlogPost[] = [
     date: "2026-12-05",
     productSlug: SLUG.turkishHazelnut,
     productName: "Turkish Hazelnut",
+    productAnchor: "Caffia hazelnut instant coffee powder",
+    // The hot recipe
+    recipeIngredients: ["2 teaspoons hazelnut instant coffee", "Sugar, to taste", "50 ml hot water", "150 ml hot milk"],
     intro:
       "Hazelnut coffee has a nutty, slightly sweet aroma on top of the usual coffee taste. It works well both with milk and over ice.",
     sections: [
@@ -189,6 +208,8 @@ export const posts: BlogPost[] = [
     date: "2026-12-05",
     productSlug: SLUG.extraStrong,
     productName: "Extra Strong",
+    productAnchor: "Caffia extra strong coffee powder",
+    recipeIngredients: ["2 teaspoons coffee", "Sugar, to taste", "1 tablespoon hot water", "150 ml hot milk"],
     intro:
       "A stronger cup is not just about adding more powder. The blend, the amount of liquid and the water temperature all change how bold the coffee tastes.",
     sections: [
@@ -224,3 +245,22 @@ export const posts: BlogPost[] = [
 ];
 
 export const getPost = (slug: string) => posts.find((post) => post.slug === slug);
+
+/** Recipe schema for a post, or null when it has no ingredients and steps. */
+export function recipeJsonLd(post: BlogPost) {
+  const ingredients = post.recipeIngredients ?? post.sections.find((s) => s.ingredients)?.ingredients;
+  const steps = post.sections.find((s) => s.steps)?.steps;
+  if (!ingredients || !steps) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Recipe",
+    name: post.title,
+    description: post.description,
+    image: absoluteUrl(post.image),
+    author: { "@type": "Organization", name: site.name },
+    datePublished: post.date,
+    ...(post.totalTime ? { totalTime: post.totalTime } : {}),
+    recipeIngredient: ingredients,
+    recipeInstructions: steps.map((text) => ({ "@type": "HowToStep", text })),
+  };
+}

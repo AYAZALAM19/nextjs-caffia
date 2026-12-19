@@ -48,6 +48,7 @@ describe("product structured data", () => {
         "@type": "OfferShippingDetails",
         shippingRate: { "@type": "MonetaryAmount", value: 100, currency: "INR" },
         shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" },
+        deliveryTime: expect.objectContaining({ "@type": "ShippingDeliveryTime" }),
       });
     }
   });

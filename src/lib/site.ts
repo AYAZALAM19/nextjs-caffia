@@ -6,7 +6,7 @@ import { SHIPPING_FEE } from "./shipping";
 export const site = {
   name: "Caffia",
   // Other names people search for — used as Organization/WebSite alternateName
-  alternateName: ["Caffia Coffee", "CAFFIA"],
+  alternateName: ["Caffia Coffee", "CAFFIA", "Cafia", "Coffia", "Kaffia"],
   url: "https://caffia.in",
   title: "Caffia Coffee | Premium Instant Coffee Online in India",
   description:
@@ -19,6 +19,7 @@ export const site = {
   phoneHref: "tel:+919987593874",
   whatsappHref: "https://wa.me/919987593874?text=Hello%20Caffia",
   email: "hellocaffia@gmail.com",
+  // TODO: client to confirm this is the address on the Google Business Profile
   address: {
     streetAddress: "B/701, Sahara Sangam, beside SRK Hospital, Relief Road, Oshiwara, Jogeshwari West",
     addressLocality: "Mumbai",
@@ -26,6 +27,9 @@ export const site = {
     postalCode: "400102",
     addressCountry: "IN",
   },
+  // TODO: fill real hours, e.g. { dayOfWeek: ["Monday", "Tuesday"], opens: "10:00", closes: "18:00" }.
+  // Empty = not published in the schema.
+  openingHours: [] as { dayOfWeek: string[]; opens: string; closes: string }[],
   // Official profiles: shown in the footer and used as Organization.sameAs.
   // Leave a platform empty until the real profile exists — it's hidden automatically.
   social: {
@@ -33,6 +37,8 @@ export const site = {
     facebook: "",
     youtube: "",
     twitter: "",
+    // TODO: Amazon brand store URL, if there is one
+    amazon: "",
   },
 } as const;
 
@@ -52,4 +58,15 @@ export const standardShippingDetails = {
   "@type": "OfferShippingDetails",
   shippingRate: { "@type": "MonetaryAmount", value: SHIPPING_FEE, currency: "INR" },
   shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" },
+  // Confirmed by the client: orders before 2 pm IST, next-day dispatch, then 3-7 working days
+  deliveryTime: {
+    "@type": "ShippingDeliveryTime",
+    cutoffTime: "14:00:00+05:30",
+    businessDays: {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"].map((d) => `https://schema.org/${d}`),
+    },
+    handlingTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 1, unitCode: "DAY" },
+    transitTime: { "@type": "QuantitativeValue", minValue: 3, maxValue: 7, unitCode: "DAY" },
+  },
 } as const;

@@ -9,11 +9,22 @@ export type ProductsResult = ProductListResponse & {
 
 const EMPTY: ProductListResponse = { data: [], page: 1, limit: 10, total: 0 };
 
+// The list API has no updatedAt, so the sitemap reads it from the product itself
+export async function getProductUpdatedAt(slug: string): Promise<string | undefined> {
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/products/${slug}`, { cache: "no-store" });
+    return res.ok ? (await res.json()).updatedAt : undefined;
+  } catch (error) {
+    unstable_rethrow(error);
+    return undefined;
+  }
+}
+
 // Shared by landing and listing pages; Next memoizes identical fetches within one render,
 // so multiple sections calling this hit the API only once per request.
-export async function getProducts(): Promise<ProductsResult> {
+export async function getProducts(limit?: number): Promise<ProductsResult> {
   try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/products`, {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/products${limit ? `?limit=${limit}` : ""}`, {
       cache: "no-store",
     });
     if (!res.ok) throw new Error(`Failed to fetch products: ${res.status}`);

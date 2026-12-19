@@ -3,6 +3,7 @@ import type { ProductDetailsResponse } from "@/lib/types/product";
 import { absoluteUrl, merchantReturnPolicy, site, standardShippingDetails } from "@/lib/site";
 import { getProductContent } from "@/lib/product-seo";
 import { displayName } from "@/lib/product-names";
+import type { ReviewSummary } from "@/lib/reviews";
 
 // One URL per product: canonical is always the lowercase slug
 export const canonicalSlug = (slug: string) => slug.toLowerCase();
@@ -37,7 +38,23 @@ export function safeSeoText(value: string | null | undefined, fallback: string, 
   return value;
 }
 
-export function productJsonLd(product: ProductDetailsResponse, slug: string) {
+// Only real, approved reviews. With none, the schema says nothing about ratings.
+function reviewSchema(reviews?: ReviewSummary) {
+  if (!reviews?.count) return {};
+  const scale = { bestRating: 5, worstRating: 1 };
+  return {
+    aggregateRating: { "@type": "AggregateRating", ratingValue: reviews.average.toFixed(1), reviewCount: reviews.count, ...scale },
+    review: reviews.data.map((r) => ({
+      "@type": "Review",
+      author: { "@type": "Person", name: r.name },
+      datePublished: r.createdAt.slice(0, 10),
+      reviewBody: r.text,
+      reviewRating: { "@type": "Rating", ratingValue: r.rating, ...scale },
+    })),
+  };
+}
+
+export function productJsonLd(product: ProductDetailsResponse, slug: string, reviews?: ReviewSummary) {
   const url = absoluteUrl(`/product/${canonicalSlug(slug)}`);
   const variants = product.variants.filter((v) => v.isActive);
   const images = [...new Set([product.imageUrl, ...(product.images ?? [])].filter(Boolean))];
@@ -52,6 +69,9 @@ export function productJsonLd(product: ProductDetailsResponse, slug: string) {
       url,
       category: product.category,
       brand: { "@type": "Brand", name: site.name },
+      // The first pack size identifies the product; each Offer carries its own sku too
+      ...(variants[0]?.sku ? { sku: variants[0].sku } : {}),
+      ...reviewSchema(reviews),
       // One Offer per pack size so engines see every price/weight combination
       offers: variants.map((v) => ({
         "@type": "Offer",

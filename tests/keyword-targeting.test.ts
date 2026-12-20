@@ -70,7 +70,7 @@ describe("internal links", () => {
     ["turkish-hazelnut", ["hazelnut-coffee-at-home", "how-to-make-cold-coffee-with-instant-coffee"]],
     ["french-vanilla", ["vanilla-latte-at-home-without-machine", "how-to-make-cold-coffee-with-instant-coffee"]],
     ["original-classic", ["how-to-make-cold-coffee-with-instant-coffee"]],
-    ["pack", ["hazelnut-coffee-at-home", "vanilla-latte-at-home-without-machine", "how-to-make-cold-coffee-with-instant-coffee"]],
+    ["instant-coffee-combo-pack", ["hazelnut-coffee-at-home", "vanilla-latte-at-home-without-machine", "how-to-make-cold-coffee-with-instant-coffee"]],
   ])("%s links to its guides, once each", (slug, guides) => {
     const html = render(slug);
     for (const g of guides) expect(html.split(`href="/blog/${g}"`), g).toHaveLength(2);

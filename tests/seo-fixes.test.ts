@@ -18,9 +18,9 @@ const BUNDLE = "og-bundle-turkish-hazelnut-50gms-french-vanilla-50gms-original-c
 describe("0.1 / 0.2 old product URLs", () => {
   it("redirects the old slugs straight to a live product (one hop)", () => {
     expect(legacyProductSlugs.turkishhazelnut).toBe("turkish-hazelnut");
-    expect(legacyProductSlugs[BUNDLE]).toBe("pack");
-    expect(legacyProductSlugs["og-bundle-coffee-combo"]).toBe("pack");
-    expect(legacyProductSlugs["instant-coffee-combo-pack-of-3"]).toBe("pack");
+    expect(legacyProductSlugs[BUNDLE]).toBe("instant-coffee-combo-pack");
+    expect(legacyProductSlugs["og-bundle-coffee-combo"]).toBe("instant-coffee-combo-pack");
+    expect(legacyProductSlugs["instant-coffee-combo-pack-of-3"]).toBe("instant-coffee-combo-pack");
   });
 
   it("never chains: no redirect target is itself redirected, and every target is a known product", () => {
@@ -28,6 +28,15 @@ describe("0.1 / 0.2 old product URLs", () => {
       expect(legacyProductSlugs[to], from).toBeUndefined();
       expect(knownProductSlugs, from).toContain(to);
     }
+  });
+});
+
+describe("combo slug changed from pack to instant-coffee-combo-pack", () => {
+  it("/product/pack and the old bundle URL go straight to the new slug", () => {
+    expect(legacyProductSlugs.pack).toBe("instant-coffee-combo-pack");
+    expect(legacyProductSlugs[BUNDLE]).toBe("instant-coffee-combo-pack");
+    expect(knownProductSlugs).toContain("instant-coffee-combo-pack");
+    expect(knownProductSlugs).not.toContain("pack");
   });
 });
 
@@ -142,17 +151,17 @@ describe("1.3 / 1.6 recipe link after How to make", () => {
 
 describe("1.4 combo pack naming", () => {
   it("uses OG Bundle in headings, but leaves the stored name alone", () => {
-    expect(displayName("pack", "OG Bundle Turkish Hazelnut 50Gms | French Vanilla 50Gms")).toBe("OG Bundle");
+    expect(displayName("instant-coffee-combo-pack", "OG Bundle Turkish Hazelnut 50Gms | French Vanilla 50Gms")).toBe("OG Bundle");
     expect(displayName("french-vanilla", "French Vanilla")).toBe("French Vanilla");
-    const html = render({ ...emptyHazelnut, name: "OG Bundle Turkish Hazelnut 50Gms | French Vanilla 50Gms", slug: "pack", howToHot: "a", howToCold: "b" }, "pack");
+    const html = render({ ...emptyHazelnut, name: "OG Bundle Turkish Hazelnut 50Gms | French Vanilla 50Gms", slug: "instant-coffee-combo-pack", howToHot: "a", howToCold: "b" }, "instant-coffee-combo-pack");
     expect(h2(html)).toContain("About OG Bundle");
     expect(h2(html)).toContain("How to make OG Bundle");
     expect(html).not.toContain("50Gms");
   });
 
   it("Product schema and breadcrumb use the short names", () => {
-    const pack: any = { ...emptyHazelnut, name: "OG Bundle Turkish Hazelnut 50Gms | French Vanilla 50Gms", slug: "pack", imageUrl: "x", images: [], variants: [] };
-    const [prod, crumbs] = productJsonLd(pack, "pack") as any[];
+    const pack: any = { ...emptyHazelnut, name: "OG Bundle Turkish Hazelnut 50Gms | French Vanilla 50Gms", slug: "instant-coffee-combo-pack", imageUrl: "x", images: [], variants: [] };
+    const [prod, crumbs] = productJsonLd(pack, "instant-coffee-combo-pack") as any[];
     expect(prod.name).toBe("Caffia OG Bundle Instant Coffee Combo Pack (3 x 50g)");
     expect(crumbs.itemListElement[2].name).toBe("OG Bundle");
   });

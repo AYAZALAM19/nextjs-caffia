@@ -8,7 +8,7 @@ export const PRODUCT_SLUGS = {
   originalClassic: "original-classic",
   aggloClassic: "agglo-classic",
   extraStrong: "extra-strong",
-  pack: "pack",
+  pack: "instant-coffee-combo-pack",
 } as const;
 
 export const knownProductSlugs: string[] = Object.values(PRODUCT_SLUGS);

@@ -16,7 +16,8 @@ export function lowercaseProductPath(pathname: string): string | null {
 export const legacyProductSlugs: Record<string, string> = {
   // The slug lost its hyphen at some point; the hyphenated URL is the one Google and the site link to
   turkishhazelnut: PRODUCT_SLUGS.turkishHazelnut,
-  // Combo pack, before it became /product/pack
+  // Combo pack: every earlier slug points at the live one, so there is never a second hop
+  pack: PRODUCT_SLUGS.pack,
   "og-bundle-coffee-combo": PRODUCT_SLUGS.pack,
   "og-bundle-turkish-hazelnut-50gms-french-vanilla-50gms-original-classic-50-gms": PRODUCT_SLUGS.pack,
   "instant-coffee-combo-pack-of-3": PRODUCT_SLUGS.pack,

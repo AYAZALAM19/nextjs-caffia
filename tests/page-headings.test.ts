@@ -41,7 +41,7 @@ describe("shop page /product", () => {
     expect(section.replace(/<[^>]+>/g, "")).toContain(
       "Caffia makes two flavoured instant coffees, and both are freeze dried. French Vanilla is creamy and smooth. Turkish Hazelnut is nutty and rich. Both work hot or cold. Want to try them together? The combo pack has both, plus Original Classic."
     );
-    for (const href of ["/product/french-vanilla", "/product/turkish-hazelnut", "/product/pack"]) expect(section).toContain(`href="${href}"`);
+    for (const href of ["/product/french-vanilla", "/product/turkish-hazelnut", "/product/instant-coffee-combo-pack"]) expect(section).toContain(`href="${href}"`);
   });
 
   it("fills the empty Type cells", async () => {

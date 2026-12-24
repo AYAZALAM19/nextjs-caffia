@@ -69,117 +69,147 @@ export default function AddressesPage() {
         }
     };
 
+    const [toDelete, setToDelete] = useState<Address | null>(null);
+
+    const makeDefault = async (address: Address) => {
+        try {
+            const res = await fetch(`/api/addresses/${address.id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ isDefault: true }),
+            });
+            if (res.ok) await fetchAddresses();
+        } catch (error) {
+            console.error(error);
+        }
+    };
+
+    const typeLabel = (type: string) => type.charAt(0).toUpperCase() + type.slice(1).toLowerCase();
     const getTypeIcon = (type: string) => {
-        const uType = type.toUpperCase();
-        switch (uType) {
-            case 'HOME': return <Home size={18} />;
-            case 'WORK': return <Briefcase size={18} />;
+        switch (type.toUpperCase()) {
+            case "HOME": return <Home size={18} />;
+            case "WORK": return <Briefcase size={18} />;
             default: return <Globe size={18} />;
         }
-    }
+    };
 
     return (
-        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <section>
+            <div className="mb-5 flex items-start justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-900 font-heading italic">Saved Addresses</h1>
-                    <p className="text-gray-500 mt-2 font-medium">Manage your delivery locations for faster checkout.</p>
+                    <h2 className="font-heading text-2xl text-gray-900">Saved addresses</h2>
+                    <p className="mt-1 text-sm text-gray-500">Your delivery locations, ready for faster checkout.</p>
                 </div>
-                <button 
-                    onClick={() => {
-                        setEditingAddress(undefined);
-                        setIsDialogOpen(true);
-                    }}
-                    className="px-6 py-4 bg-caffia text-white rounded-2xl font-black text-sm uppercase tracking-widest shadow-lg shadow-caffia/20 flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300">
-                    <Plus size={18} /> Add New Address
+                <button
+                    onClick={() => { setEditingAddress(undefined); setIsDialogOpen(true); }}
+                    className="inline-flex flex-shrink-0 items-center gap-2 rounded-xl bg-caffia px-4 py-2.5 text-sm font-semibold text-white hover:bg-caffia-dark md:px-5"
+                >
+                    <Plus size={16} /> <span className="hidden sm:inline">Add address</span><span className="sm:hidden">Add</span>
                 </button>
             </div>
 
             {isLoading ? (
-                <div className="flex flex-col items-center justify-center py-20 bg-gray-50/50 rounded-[40px] border-2 border-dashed border-gray-200">
-                    <div className="w-10 h-10 border-4 border-gray-200 border-t-caffia rounded-full animate-spin mb-4"></div>
-                    <p className="text-gray-500 font-medium">Loading your addresses...</p>
+                <div className="grid gap-4 md:grid-cols-2" aria-busy="true">
+                    {[0, 1].map((i) => <div key={i} className="h-44 animate-pulse rounded-2xl border border-gray-100 bg-white" />)}
                 </div>
             ) : addresses.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <ul className="grid gap-4 md:grid-cols-2">
                     {addresses.map((address) => (
-                        <div
+                        <li
                             key={address.id}
-                            className={`group p-6 rounded-[32px] border transition-all duration-500 relative overflow-hidden ${address.isDefault
-                                    ? 'bg-caffia/[0.02] border-caffia/20 ring-1 ring-caffia/10 shadow-xl shadow-caffia/[0.05]'
-                                    : 'bg-white border-gray-100 hover:border-gray-200'
-                                }`}
+                            className={`flex flex-col rounded-2xl border bg-white p-5 shadow-sm ${address.isDefault ? "border-caffia/40 ring-1 ring-caffia/10" : "border-gray-100"}`}
                         >
-                            {address.isDefault && (
-                                <div className="absolute top-4 right-4 bg-caffia text-white p-1 rounded-full shadow-md">
-                                    <CheckCircle2 size={16} />
-                                </div>
-                            )}
-
-                            <div className="flex flex-col h-full gap-6">
-                                <div className="flex items-center gap-3">
-                                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors duration-300 ${address.isDefault ? 'bg-caffia text-white' : 'bg-gray-50 text-gray-400 group-hover:bg-caffia/10 group-hover:text-caffia'
-                                        }`}>
+                            <div className="mb-3 flex items-center justify-between gap-2">
+                                <span className="flex items-center gap-2 text-sm font-bold text-gray-900">
+                                    <span className={`grid h-8 w-8 place-items-center rounded-lg ${address.isDefault ? "bg-caffia text-white" : "bg-gray-100 text-gray-500"}`}>
                                         {getTypeIcon(address.type)}
-                                    </div>
-                                    <span className="font-black text-xs uppercase tracking-widest text-gray-400">{address.type}</span>
-                                </div>
-
-                                <div className="space-y-1 flex-1">
-                                    <p className="text-sm text-gray-500 font-medium leading-relaxed mt-2">
-                                        {address.line1 || address.street}{address.line2 ? `, ${address.line2}` : ''}<br />
-                                        {address.city}, {address.state} - {address.pincode}
-                                    </p>
-                                </div>
-
-                                <div className="flex items-center gap-3 pt-4 border-t border-gray-50 mt-auto">
-                                    <button 
-                                        onClick={() => {
-                                            setEditingAddress(address);
-                                            setIsDialogOpen(true);
-                                        }}
-                                        className="flex-1 py-3 px-4 bg-gray-50 hover:bg-gray-100 rounded-xl text-gray-600 font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-2 transition-all duration-300">
-                                        <Edit2 size={14} /> Edit
-                                    </button>
-                                    {!address.isDefault && (
-                                        <button
-                                            onClick={() => deleteAddress(address.id)}
-                                            className="w-12 h-11 bg-red-50 hover:bg-red-100 rounded-xl text-red-400 flex items-center justify-center transition-all duration-300"
-                                        >
-                                            <Trash2 size={18} />
-                                        </button>
-                                    )}
-                                </div>
+                                    </span>
+                                    {typeLabel(address.type)}
+                                </span>
+                                {address.isDefault && (
+                                    <span className="rounded-full bg-green-50 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-green-700">Default</span>
+                                )}
                             </div>
-                        </div>
+
+                            <address className="flex-1 text-sm not-italic leading-relaxed text-gray-600">
+                                {address.line1 || address.street}{address.line2 ? `, ${address.line2}` : ""}
+                                <br />
+                                {address.city}, {address.state} {address.pincode}
+                            </address>
+
+                            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-3 text-sm font-semibold">
+                                <button
+                                    onClick={() => { setEditingAddress(address); setIsDialogOpen(true); }}
+                                    className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-gray-700 hover:bg-gray-50"
+                                >
+                                    <Edit2 size={14} /> Edit
+                                </button>
+                                {!address.isDefault && (
+                                    <button onClick={() => makeDefault(address)} className="rounded-lg px-3 py-2 text-caffia hover:bg-caffia/5">
+                                        Set as default
+                                    </button>
+                                )}
+                                {!address.isDefault && (
+                                    <button
+                                        onClick={() => setToDelete(address)}
+                                        aria-label="Delete address"
+                                        className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-red-600 hover:bg-red-50"
+                                    >
+                                        <Trash2 size={14} /> Delete
+                                    </button>
+                                )}
+                            </div>
+                        </li>
                     ))}
-                </div>
+                </ul>
             ) : (
-                <div className="text-center py-20 bg-gray-50/50 rounded-[40px] border-2 border-dashed border-gray-200">
-                    <MapPin size={48} className="mx-auto text-gray-200 mb-4" />
-                    <p className="text-gray-400 font-bold">No addresses saved yet.</p>
+                <div className="rounded-2xl border border-gray-100 bg-white px-6 py-14 text-center">
+                    <span className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-gray-50 text-gray-300"><MapPin size={28} /></span>
+                    <h3 className="text-lg font-bold text-gray-900">No saved addresses</h3>
+                    <p className="mx-auto mt-1 mb-6 max-w-sm text-sm text-gray-500">Add one now and checkout becomes a few taps.</p>
+                    <button
+                        onClick={() => { setEditingAddress(undefined); setIsDialogOpen(true); }}
+                        className="rounded-xl bg-caffia px-6 py-3 text-sm font-semibold text-white hover:bg-caffia-dark"
+                    >
+                        Add your first address
+                    </button>
                 </div>
             )}
 
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
-                        <DialogTitle className="text-xl font-bold font-heading italic text-caffia">
-                            {editingAddress ? "Edit Address" : "Add New Address"}
-                        </DialogTitle>
+                        <DialogTitle className="font-heading text-xl text-caffia">{editingAddress ? "Edit address" : "Add a new address"}</DialogTitle>
                     </DialogHeader>
                     <div className="pt-2">
-                        <AddressForm 
-                            initialData={editingAddress as any} 
-                            onSuccess={() => {
-                                setIsDialogOpen(false);
-                                fetchAddresses();
-                            }} 
-                            onCancel={() => setIsDialogOpen(false)} 
+                        <AddressForm
+                            initialData={editingAddress as any}
+                            onSuccess={() => { setIsDialogOpen(false); fetchAddresses(); }}
+                            onCancel={() => setIsDialogOpen(false)}
                         />
                     </div>
                 </DialogContent>
             </Dialog>
-        </div>
+
+            <Dialog open={!!toDelete} onOpenChange={(open) => !open && setToDelete(null)}>
+                <DialogContent className="sm:max-w-sm">
+                    <DialogHeader>
+                        <DialogTitle className="text-lg font-bold text-gray-900">Delete this address?</DialogTitle>
+                    </DialogHeader>
+                    <p className="text-sm text-gray-600">
+                        {toDelete?.line1 || toDelete?.street}, {toDelete?.city}. Past orders keep their delivery address.
+                    </p>
+                    <div className="flex justify-end gap-2 pt-2">
+                        <button onClick={() => setToDelete(null)} className="rounded-xl border border-gray-200 px-5 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Keep it</button>
+                        <button
+                            onClick={async () => { if (toDelete) await deleteAddress(toDelete.id); setToDelete(null); }}
+                            className="rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700"
+                        >
+                            Delete
+                        </button>
+                    </div>
+                </DialogContent>
+            </Dialog>
+        </section>
     );
 }

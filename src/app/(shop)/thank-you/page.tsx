@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState, Suspense } from "react";
 import Link from "next/link";
-import { CheckCircle, MoveRight, Truck } from "lucide-react";
+import { Check, CheckCircle, MapPin, MoveRight, Truck } from "lucide-react";
 import CheckoutOrderSummary from "../checkout/components/CheckoutOrderSummary";
 import { useCartStore } from "@/lib/stores/cartStore";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -35,7 +35,6 @@ const ThankYouContent = () => {
             id: data.publicOrderCode,
             customer: {
               name: data.shippingName || "Customer",
-              email: "your registered email", 
               address: [data.shippingLine1, data.shippingLine2].filter(Boolean).join(", "),
               city: data.shippingCity,
               state: data.shippingState,
@@ -102,99 +101,114 @@ const ThankYouContent = () => {
     );
   }
 
+  const customer = orderInfo.customer || {};
+  const steps = [
+    { title: "Order confirmed", text: "Payment received. We are emailing your receipt to the address on your account.", done: true },
+    { title: "Roasted and packed", text: "We pack your order fresh, usually within a day.", done: false },
+    { title: "Delivered", text: "Expect it in 3–7 business days. You can follow it under My Orders.", done: false },
+  ];
+
   return (
-    <>
-      <div className="page-container">
-        <div className="flex lg:flex-row flex-col justify-center gap-4 md:gap-6 px-3 md:px-4 py-4 md:py-6">
+    <div className="page-container py-8 md:py-12">
+      <div className="mx-auto max-w-5xl">
+        {/* Confirmation */}
+        <div className="mb-8 text-center md:mb-10">
+          <span className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-green-100 text-green-600 md:h-16 md:w-16">
+            <CheckCircle className="h-8 w-8 md:h-9 md:w-9" strokeWidth={2.2} />
+          </span>
+          <h1 className="font-heading text-2xl text-caffia md:text-4xl">
+            Thank you{customer.name ? `, ${String(customer.name).split(" ")[0]}` : ""}!
+          </h1>
+          <p className="mx-auto mt-2 max-w-md text-sm text-gray-600 md:text-base">
+            Your order is confirmed and your payment was received.
+          </p>
+          <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm">
+            <span className="text-gray-500">Order ID</span>
+            <span className="font-semibold tracking-wide text-gray-900">{orderInfo.id || "N/A"}</span>
+          </div>
+        </div>
+
+        <div className="grid items-start gap-5 md:gap-6 lg:grid-cols-[1.15fr_1fr]">
           {/* LEFT */}
-          <div className="flex-1 lg:basis-[70%] text-center lg:text-left">
-            <CheckCircle className="w-12 md:w-16 h-12 md:h-16 text-green-500 mb-2 md:mb-4 lg:mx-0 mx-auto" />
-
-            <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-1 md:mb-2 text-caffia">
-              Thank You, {orderInfo.customer?.name || "Customer"}!
-            </h1>
-            <p className="font-bold text-gray-600 text-base md:text-lg">
-              Order Id: <span className="font-bold text-black">{orderInfo.id || "N/A"}</span>
-            </p>
-            <p className="text-base md:text-lg font-semibold text-gray-500 mb-4 md:mb-6 max-w-xl">
-              Your order has been placed successfully. We sent a detailed receipt to
-              <span className="text-black font-semibold mx-1">{orderInfo.customer?.email}</span>
-            </p>
-
-            <div className="max-w-xl">
-              <div className="rounded-lg md:rounded-xl border border-gray-200 bg-gray-50 p-3 md:p-4">
-                <div className="flex flex-col lg:flex-row items-start gap-3 md:gap-4">
-                  {/* LEFT: Delivery Info */}
-                  <div className="flex items-start gap-3 flex-1">
-                    <div className="flex items-center justify-center w-9 md:w-10 h-9 md:h-10 rounded-full bg-caffia/10 text-caffia flex-shrink-0">
-                      <Truck className="w-4 md:w-5 h-4 md:h-5" />
-                    </div>
-
+          <div className="space-y-5 md:space-y-6">
+            <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm md:p-6">
+              <h2 className="mb-4 text-base font-bold text-gray-900">What happens next</h2>
+              <ol className="space-y-4">
+                {steps.map((step, i) => (
+                  <li key={step.title} className="flex gap-3">
+                    <span
+                      className={`mt-0.5 grid h-6 w-6 flex-shrink-0 place-items-center rounded-full text-xs font-bold ${
+                        step.done ? "bg-green-600 text-white" : "bg-gray-100 text-gray-500"
+                      }`}
+                    >
+                      {step.done ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : i + 1}
+                    </span>
                     <div>
-                      <p className="text-xs md:text-sm font-medium text-gray-500">
-                        Estimated Delivery
-                      </p>
-                      <p className="text-sm md:text-base font-semibold text-gray-900">
-                        5–7 Business Days
-                      </p>
-                      {orderInfo.shipping && (
-                        <p className="text-xs md:text-sm text-gray-500 mt-1">
-                          Shipping via {orderInfo.shipping.name || "Standard Delivery"}
-                        </p>
-                      )}
+                      <p className="text-sm font-semibold text-gray-900">{step.title}</p>
+                      <p className="text-sm text-gray-500">{step.text}</p>
                     </div>
-                  </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
 
-                  {/* Divider */}
-                  <div className="hidden lg:block w-px self-stretch bg-gray-300"></div>
-
-                  {/* RIGHT: Address */}
-                  <div className="flex-1 text-left">
-                    <p className="text-xs md:text-sm font-medium text-gray-500 mb-1">
-                      Shipping To
-                    </p>
-                    <p className="text-sm md:text-base font-semibold text-gray-900 line-clamp-1">
-                      {orderInfo.customer?.name}
-                    </p>
-                    <p className="text-xs md:text-sm text-gray-600 leading-relaxed">
-                      {orderInfo.customer?.address}, {orderInfo.customer?.city}
+            <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm md:p-6">
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div className="flex gap-3">
+                  <MapPin className="mt-0.5 h-5 w-5 flex-shrink-0 text-caffia" />
+                  <div className="text-sm">
+                    <p className="mb-1 font-bold text-gray-900">Delivering to</p>
+                    <p className="font-medium text-gray-800">{customer.name}</p>
+                    <p className="leading-relaxed text-gray-600">
+                      {customer.address}
+                      {customer.city ? `, ${customer.city}` : ""}
                       <br />
-                      {orderInfo.customer?.state}, India – {orderInfo.customer?.pincode}
+                      {customer.state} {customer.pincode}
                     </p>
                   </div>
                 </div>
+                <div className="flex gap-3">
+                  <Truck className="mt-0.5 h-5 w-5 flex-shrink-0 text-caffia" />
+                  <div className="text-sm">
+                    <p className="mb-1 font-bold text-gray-900">Delivery</p>
+                    <p className="font-medium text-gray-800">3–7 business days</p>
+                    <p className="text-gray-600">{orderInfo.shipping?.name || "Standard Delivery"}</p>
+                  </div>
+                </div>
               </div>
-            </div>
+            </section>
 
-            <div className="flex flex-col sm:flex-row gap-2 md:gap-3 my-4 md:my-5">
+            <div className="flex flex-col gap-3 sm:flex-row">
               <Link
-                href="/"
+                href={`/profile/orders/${orderInfo.id}`}
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-caffia px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-caffia-dark md:text-base"
+              >
+                Track order <MoveRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/product"
                 onClick={resetOrderPlaced}
-                className="inline-flex gap-2 md:gap-3 px-4 md:px-6 py-2 text-sm md:text-base font-semibold bg-caffia text-white rounded-md justify-center sm:justify-start hover:bg-gray-800 transition-colors"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white px-6 py-3 text-sm font-semibold text-gray-800 transition-colors hover:bg-gray-50 md:text-base"
               >
-                Continue Shopping <MoveRight className="w-4 h-4 md:w-5 md:h-5" />
-              </Link>
-              <Link
-                href="#"
-                className="inline-flex gap-2 md:gap-3 px-4 md:px-6 py-2 text-sm md:text-base font-semibold duration-200 bg-red-100 text-caffia rounded-md hover:bg-red-200 justify-center sm:justify-start"
-              >
-                Track Order <MoveRight className="w-4 h-4 md:w-5 md:h-5" />
+                Continue shopping
               </Link>
             </div>
           </div>
 
-          {/* RIGHT – 40% */}
-          <div className="w-full lg:basis-[30%] max-w-md mt-4 md:mt-0">
-            <CheckoutOrderSummary
-              hideButton
-              items={orderInfo.items || []}
-              subtotal={orderInfo.subtotal || 0}
-              shippingCost={orderInfo.shipping?.price || 0}
-            />
-          </div>
+          {/* RIGHT */}
+          <CheckoutOrderSummary
+            hideButton
+            items={orderInfo.items || []}
+            subtotal={orderInfo.subtotal || 0}
+            shippingCost={orderInfo.shipping?.price || 0}
+          />
         </div>
+
+        <p className="mt-8 text-center text-xs text-gray-500">
+          Questions about your order? Write to us from the Contact page and quote your Order ID.
+        </p>
       </div>
-    </>
+    </div>
   );
 };
 

@@ -1,189 +1,200 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from '@/components/ui/AppImage';
-import { ArrowLeft, Package, MapPin, Search, ChevronRight, CheckCircle2 } from "lucide-react";
 import { useParams } from "next/navigation";
+import { ArrowLeft, Check, Loader2, MapPin, Package, ReceiptText } from "lucide-react";
+import Image from "@/components/ui/AppImage";
+import { orderAmounts } from "@/lib/shipping";
+import { trackOrder } from "@/lib/order-tracking";
 
-// Mock data generator for individual orders
-const getOrderDetails = (id: string) => ({
-    id,
-    date: "12 Jan, 2026",
-    status: "In Transit",
-    paymentMethod: "Google Pay",
-    shippingMethod: "Standard Delivery",
-    address: {
-        name: "John Doe",
-        email: "john@example.com",
-        phone: "+91 00000 00000",
-        street: "123 Coffee Street",
-        city: "Mumbai",
-        state: "Maharashtra",
-        pincode: "411001"
-    },
-    items: [
-        {
-            id: "1",
-            title: "Turkish Hazelnut Instant Coffee",
-            image: "/assets/images/products/product-3.webp",
-            price: 399,
-            quantity: 2,
-            roast: "Medium",
-            grind: "Powder"
-        },
-        {
-            id: "2",
-            title: "French Vanilla Instant Coffee",
-            image: "/assets/images/products/product-1.webp",
-            price: 399,
-            quantity: 1,
-            roast: "Medium",
-            grind: "Powder"
-        }
-    ],
-    summary: {
-        subtotal: 1197,
-        shipping: 52,
-        tax: 0,
-        total: 1249
-    }
-});
+const TONES = {
+  success: "bg-green-50 text-green-700 border-green-200",
+  progress: "bg-amber-50 text-amber-700 border-amber-200",
+  warning: "bg-orange-50 text-orange-700 border-orange-200",
+  danger: "bg-red-50 text-red-700 border-red-200",
+} as const;
+
+const money = (n: number) => `₹${new Intl.NumberFormat("en-IN").format(n)}`;
+const formatDate = (iso?: string) =>
+  iso ? new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
 
 export default function OrderDetailPage() {
-    const params = useParams();
-    const orderId = Array.isArray(params.id) ? params.id[0] : (params.id || "ORD-9921");
-    const order = getOrderDetails(orderId as string);
+  const params = useParams();
+  const code = Array.isArray(params.id) ? params.id[0] : params.id;
+  const [order, setOrder] = useState<any>(null);
+  const [problem, setProblem] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!code) return;
+    fetch(`/api/orders/thankyou?orderId=${encodeURIComponent(code)}`)
+      .then(async (res) => {
+        if (res.ok) return setOrder(await res.json());
+        setProblem(res.status === 401 || res.status === 403 ? "We could not open this order. Please login with the account that placed it." : "We could not find this order.");
+      })
+      .catch(() => setProblem("Could not load the order. Please check your connection and try again."));
+  }, [code]);
+
+  if (problem) {
     return (
-        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <Link
-                        href="/profile/orders"
-                        className="text-sm font-bold text-caffia flex items-center gap-2 hover:translate-x-[-4px] transition-transform duration-300"
-                    >
-                        <ArrowLeft size={16} /> Back to Orders
-                    </Link>
-                    <h1 className="text-3xl font-bold text-gray-900 font-heading mt-2">Order {order.id}</h1>
-                    <p className="text-gray-500 font-medium">Placed on {order.date}</p>
-                </div>
-                <div className="flex items-center gap-3">
-                    <span className="px-4 py-2 bg-amber-50 text-amber-600 rounded-2xl text-sm font-black uppercase tracking-widest border border-amber-100 flex items-center gap-2">
-                        <span className="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></span>
-                        {order.status}
-                    </span>
-                </div>
-            </div>
-
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-                {/* Left Side: Items & Logistics */}
-                <div className="xl:col-span-2 space-y-6">
-
-                    {/* Items List */}
-                    <div className="bg-gray-50/50 rounded-3xl border border-gray-100 overflow-hidden">
-                        <div className="p-6 border-b border-gray-100 bg-white">
-                            <h2 className="font-bold text-lg text-gray-900">Order Items</h2>
-                        </div>
-                        <div className="divide-y divide-gray-100">
-                            {order.items.map((item) => (
-                                <div key={item.id} className="p-6 flex gap-6 items-center bg-white/50 hover:bg-white transition-colors duration-300">
-                                    <div className="w-20 h-20 bg-white rounded-2xl border border-gray-100 p-2 shrink-0 shadow-sm overflow-hidden">
-                                        <Image
-                                            src={item.image}
-                                            alt={item.title}
-                                            width={80}
-                                            height={80}
-                                            className="w-full h-full object-contain"
-                                        />
-                                    </div>
-                                    <div className="flex-1 space-y-1">
-                                        <h3 className="font-bold text-gray-900 line-clamp-1">{item.title}</h3>
-                                        <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">{item.roast} Roast • {item.grind}</p>
-                                        <div className="flex items-center justify-between mt-2">
-                                            <p className="text-sm font-medium text-gray-600">Qty: {item.quantity}</p>
-                                            <p className="font-bold text-caffia">₹{item.price * item.quantity}</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Delivery Info */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm space-y-4">
-                            <div className="flex items-center gap-3 text-caffia">
-                                <MapPin size={20} />
-                                <h2 className="font-bold text-gray-900">Shipping Address</h2>
-                            </div>
-                            <div className="text-sm text-gray-600 space-y-1 font-medium">
-                                <p className="font-bold text-gray-900">{order.address.name}</p>
-                                <p>{order.address.street}</p>
-                                <p>{order.address.city}, {order.address.state} - {order.address.pincode}</p>
-                                <p className="pt-2 text-gray-400">Phone: {order.address.phone}</p>
-                            </div>
-                        </div>
-
-                        <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm space-y-4">
-                            <div className="flex items-center gap-3 text-caffia">
-                                <Package size={20} />
-                                <h2 className="font-bold text-gray-900">Payment & Logistics</h2>
-                            </div>
-                            <div className="text-sm text-gray-600 space-y-2 font-medium">
-                                <div>
-                                    <p className="text-xs text-gray-400 font-bold uppercase">Payment Method</p>
-                                    <p className="font-bold text-gray-900">{order.paymentMethod}</p>
-                                </div>
-                                <div>
-                                    <p className="text-xs text-gray-400 font-bold uppercase">Shipping Via</p>
-                                    <p className="font-bold text-gray-900">{order.shippingMethod}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Right Side: Order Summary */}
-                <div className="space-y-6">
-                    <div className="bg-caffia text-white p-8 rounded-[40px] shadow-xl shadow-caffia/20 relative overflow-hidden group">
-                        {/* Decorative Pattern */}
-                        <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-700"></div>
-
-                        <h2 className="font-black text-2xl mb-8 flex items-center gap-3">
-                            Summary
-                        </h2>
-
-                        <div className="space-y-4 relative z-10">
-                            <div className="flex justify-between items-center text-white/70 font-semibold">
-                                <span>Items Subtotal</span>
-                                <span>₹{order.summary.subtotal}</span>
-                            </div>
-                            <div className="flex justify-between items-center text-white/70 font-semibold">
-                                <span>Shipping Fee</span>
-                                <span>₹{order.summary.shipping}</span>
-                            </div>
-                            <div className="flex justify-between items-center text-white/70 font-semibold">
-                                <span>Tax (GST)</span>
-                                <span>₹{order.summary.tax}</span>
-                            </div>
-                            <div className="pt-6 mt-6 border-t border-white/10 flex justify-between items-end">
-                                <div className="space-y-1">
-                                    <p className="text-[10px] font-black uppercase tracking-[3px] text-white/40">Grand Total</p>
-                                    <p className="text-4xl font-black">₹{order.summary.total}</p>
-                                </div>
-                                <CheckCircle2 size={32} className="opacity-20" />
-                            </div>
-                        </div>
-                    </div>
-
-                    <button className="w-full py-5 bg-white border-2 border-dashed border-gray-200 rounded-3xl text-gray-400 font-bold hover:border-caffia hover:text-caffia transition-all duration-300 flex items-center justify-center gap-2 group">
-                        <Search size={18} className="group-hover:rotate-12 transition-transform" />
-                        Download Invoice
-                    </button>
-                </div>
-            </div>
-        </div>
+      <div className="rounded-3xl border border-gray-100 bg-white p-10 text-center">
+        <p className="mb-4 text-gray-700">{problem}</p>
+        <Link href="/profile/orders" className="font-semibold text-caffia hover:underline">Back to My Orders</Link>
+      </div>
     );
+  }
+  if (!order) {
+    return (
+      <div className="flex min-h-[40vh] items-center justify-center text-gray-500">
+        <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Loading your order...
+      </div>
+    );
+  }
+
+  const tracking = trackOrder(order);
+  const { subtotal, shipping } = orderAmounts(order);
+  const paid = order.paymentStatus === "COMPLETED";
+  const items: any[] = order.items || [];
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col justify-between gap-3 md:flex-row md:items-start">
+        <div>
+          <Link href="/profile/orders" className="flex items-center gap-2 text-sm font-semibold text-caffia hover:underline">
+            <ArrowLeft size={16} /> Back to orders
+          </Link>
+          <h1 className="mt-2 font-heading text-2xl text-gray-900 md:text-3xl">Order {order.publicOrderCode}</h1>
+          <p className="text-sm text-gray-500">Placed on {formatDate(order.createdAt)}</p>
+        </div>
+        <span className={`inline-flex w-fit items-center rounded-full border px-4 py-1.5 text-xs font-bold uppercase tracking-wider ${TONES[tracking.tone]}`}>
+          {tracking.headline}
+        </span>
+      </div>
+
+      {/* Tracking */}
+      <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm md:p-6">
+        <h2 className="text-base font-bold text-gray-900">{tracking.headline}</h2>
+        <p className="mt-0.5 text-sm text-gray-500">{tracking.note}</p>
+
+        {tracking.steps.length > 0 && (
+          <ol className="mt-6 grid grid-cols-5 gap-1">
+            {tracking.steps.map((step, i) => (
+              <li key={step.label} className="relative flex flex-col items-center text-center">
+                {i > 0 && (
+                  <span
+                    aria-hidden
+                    className={`absolute right-1/2 top-3 -z-0 h-0.5 w-full ${step.state === "todo" ? "bg-gray-200" : "bg-green-500"}`}
+                  />
+                )}
+                <span
+                  className={`relative z-10 grid h-6 w-6 place-items-center rounded-full text-xs font-bold ${
+                    step.state === "done"
+                      ? "bg-green-600 text-white"
+                      : step.state === "current"
+                        ? "bg-caffia text-white ring-4 ring-caffia/15"
+                        : "bg-gray-200 text-gray-500"
+                  }`}
+                >
+                  {step.state === "done" ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : i + 1}
+                </span>
+                <span className={`mt-2 text-[11px] leading-tight md:text-xs ${step.state === "todo" ? "text-gray-400" : "font-semibold text-gray-800"}`}>
+                  {step.label}
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
+
+        {tracking.tone === "warning" && (
+          <Link href="/checkout" className="mt-4 inline-flex rounded-xl bg-caffia px-5 py-2.5 text-sm font-semibold text-white hover:bg-caffia-dark">
+            Complete payment
+          </Link>
+        )}
+        {tracking.tone !== "danger" && tracking.tone !== "warning" && tracking.tone !== "success" && (
+          <p className="mt-5 border-t border-gray-100 pt-4 text-xs text-gray-500">
+            Delivery usually takes 3–7 business days. Questions? Contact us with your order ID.
+          </p>
+        )}
+      </section>
+
+      <div className="grid items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
+        {/* Items and address */}
+        <div className="space-y-6">
+          <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+            <h2 className="border-b border-gray-100 px-5 py-4 text-base font-bold text-gray-900 md:px-6">
+              Items ({items.reduce((n, i) => n + i.quantity, 0)})
+            </h2>
+            <ul className="divide-y divide-gray-100">
+              {items.map((item) => (
+                <li key={item.id} className="flex items-center gap-4 px-5 py-4 md:px-6">
+                  <div className="h-16 w-16 flex-shrink-0 overflow-hidden rounded-xl border border-gray-100 bg-gray-50 md:h-20 md:w-20">
+                    <Image
+                      src={item.productImageUrl || "/assets/images/products/product-1.webp"}
+                      alt={item.productName}
+                      width={80}
+                      height={80}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="line-clamp-2 text-sm font-semibold text-gray-900 md:text-base">{item.productName}</p>
+                    <p className="text-xs text-gray-500">
+                      {item.variantWeightGrams}g · {money(Number(item.unitPrice))} × {item.quantity}
+                    </p>
+                  </div>
+                  <p className="text-sm font-bold text-gray-900 md:text-base">{money(Number(item.unitPrice) * item.quantity)}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <div className="grid gap-6 sm:grid-cols-2">
+            <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+              <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-gray-900">
+                <MapPin size={16} className="text-caffia" /> Delivery address
+              </h2>
+              <div className="space-y-0.5 text-sm text-gray-600">
+                <p className="font-semibold text-gray-900">{order.shippingName}</p>
+                <p>{[order.shippingLine1, order.shippingLine2].filter(Boolean).join(", ")}</p>
+                <p>{order.shippingCity}, {order.shippingState} - {order.shippingPincode}</p>
+                {order.shippingPhone && <p className="pt-1 text-gray-500">Phone: {order.shippingPhone}</p>}
+              </div>
+            </section>
+            <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+              <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-gray-900">
+                <Package size={16} className="text-caffia" /> Payment and delivery
+              </h2>
+              <dl className="space-y-2 text-sm">
+                <div>
+                  <dt className="text-xs font-semibold uppercase text-gray-400">Payment</dt>
+                  <dd className="font-semibold text-gray-900">{paid ? "Paid online" : order.paymentStatus === "FAILED" ? "Payment failed" : "Not paid yet"}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-semibold uppercase text-gray-400">Delivery</dt>
+                  <dd className="font-semibold text-gray-900">Standard Delivery, 3–7 business days</dd>
+                </div>
+              </dl>
+            </section>
+          </div>
+        </div>
+
+        {/* Summary */}
+        <aside className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm md:p-6 lg:sticky lg:top-6">
+          <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-gray-900">
+            <ReceiptText size={18} className="text-caffia" /> Order summary
+          </h2>
+          <dl className="space-y-2.5 text-sm">
+            <div className="flex justify-between text-gray-600"><dt>Subtotal</dt><dd className="font-medium text-gray-900">{money(subtotal)}</dd></div>
+            <div className="flex justify-between text-gray-600"><dt>Shipping</dt><dd className="font-medium text-gray-900">{money(shipping)}</dd></div>
+            <div className="mt-3 flex items-baseline justify-between border-t border-gray-100 pt-3">
+              <dt className="font-bold text-gray-900">Total</dt>
+              <dd className="text-2xl font-bold text-caffia">{money(Number(order.total))}</dd>
+            </div>
+          </dl>
+          <p className="mt-1 text-right text-[11px] text-gray-400">Inclusive of taxes</p>
+        </aside>
+      </div>
+    </div>
+  );
 }

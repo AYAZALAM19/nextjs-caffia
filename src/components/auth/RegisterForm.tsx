@@ -13,7 +13,7 @@ interface RegisterFormData {
     password: string;
 }
 
-export default function RegisterForm() {
+export default function RegisterForm({ onSuccess }: { onSuccess?: () => void } = {}) {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
 
@@ -54,7 +54,13 @@ export default function RegisterForm() {
             }
 
             toast.success(`Account created! Welcome, ${data.name}`);
-            router.push('/');
+            if (onSuccess) {
+                onSuccess();
+            } else {
+                // Back to where the customer was heading (for example the checkout), else home
+                const next = new URLSearchParams(window.location.search).get('callbackUrl');
+                router.push(next && next.startsWith('/') && !next.startsWith('//') ? next : '/');
+            }
         } catch (err: any) {
             const msg = err.message || 'Registration failed';
             setError(msg);
@@ -72,7 +78,7 @@ export default function RegisterForm() {
             <div className="flex flex-col gap-1">
                 <label className="text-sm font-medium">Name</label>
 
-                <input type="text"
+                <input data-clarity-mask="True" type="text"
                     {...formRegister('name', { required: 'Name is required' })}
                     className="border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
 
@@ -80,7 +86,7 @@ export default function RegisterForm() {
             </div>
             <div className="flex flex-col gap-1">
                 <label className="text-sm font-medium">Email</label>
-                <input type="email"
+                <input data-clarity-mask="True" type="email"
                 className='border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500'
                     {...formRegister('email', {
                         required: 'Email is required',
@@ -93,7 +99,7 @@ export default function RegisterForm() {
             </div>
             <div className="flex flex-col gap-1">
                 <label className="text-sm font-medium">Phone Number</label>
-                <input
+                <input data-clarity-mask="True"
                     type="tel"
                     inputMode="numeric"
                     className="border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -110,7 +116,7 @@ export default function RegisterForm() {
 
             <div className="flex flex-col gap-1">
                 <label className="text-sm font-medium">Password</label>
-                <input
+                <input data-clarity-mask="True"
                     type="password"
                     {...formRegister('password', { required: 'Password is required', minLength: { value: 6, message: 'Minimum 6 characters' } })}
                     className="border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"

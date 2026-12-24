@@ -3,11 +3,8 @@
 import { useCartStore } from '@/lib/stores/cartStore';
 import { Minus, Plus, ShoppingBag } from 'lucide-react';
 import { Product } from '@/lib/types/product';
-import { useSession } from "next-auth/react";
-import { toast } from "@/components/ui/sonner";
 
 export default function AddToCart({product}:{product:Product}) {
-    const { status } = useSession();
     const addToCart = useCartStore((state) => state.addItemToCart);
 
     const updateQuantity = useCartStore((state) => state.updateItemQuantity);
@@ -21,16 +18,24 @@ export default function AddToCart({product}:{product:Product}) {
         {quantity === 0 && (
             <button
              onClick={() => {
-                if (status !== 'authenticated') {
-                    toast.error('Please login to add items to cart');
-                    return;
-                }
                 const variants = (product as any).variants;
                 const variantId = (product as any).defaultVariant?.id;
                 const weightGrams = (product as any).defaultVariant?.weightGrams;
 
                 if (variantId) {
-                    addToCart({variantId: variantId, quantity: 1})
+                    addToCart({
+                        variantId: variantId,
+                        quantity: 1,
+                        snapshot: {
+                            name: product.name,
+                            slug: product.slug,
+                            category: product.category,
+                            imageUrl: product.imageUrl,
+                            weightGrams: weightGrams ?? 0,
+                            price: (product as any).defaultVariant?.price ?? product.startingPrice ?? product.price,
+                            sku: (product as any).defaultVariant?.sku,
+                        },
+                    })
                 } else {
                     console.error("No variant found for this product.");
                 }
@@ -44,10 +49,6 @@ export default function AddToCart({product}:{product:Product}) {
         {quantity > 0 && (
             <div className='inline-flex items-center gap-3 rounded-full bg-caffia px-2 py-1.5 text-sm font-bold text-cream'>
                 <button onClick={() => {
-                    if (status !== 'authenticated') {
-                        toast.error('Please login to update cart');
-                        return;
-                    }
                     updateQuantity(cartItem!.variantId, quantity - 1)
                 }}
                 className='grid h-6 w-6 place-items-center rounded-full transition-colors hover:bg-white/15'
@@ -57,10 +58,6 @@ export default function AddToCart({product}:{product:Product}) {
                 </button>
                 <span className='min-w-4 text-center tabular-nums'>{quantity}</span>
                 <button onClick={() => {
-                    if (status !== 'authenticated') {
-                        toast.error('Please login to update cart');
-                        return;
-                    }
                     updateQuantity(cartItem!.variantId, quantity + 1)
                 }}
                 className='grid h-6 w-6 place-items-center rounded-full transition-colors hover:bg-white/15'

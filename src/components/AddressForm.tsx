@@ -21,7 +21,7 @@ type AddressFormData = z.infer<typeof addressSchema>
 
 interface AddressFormProps {
     initialData?: Address;
-    onSuccess: () => void;
+    onSuccess: (saved?: any) => void;
     onCancel: () => void;
 }
 
@@ -55,7 +55,7 @@ export default function AddressForm({ initialData, onSuccess, onCancel }: Addres
             const result = await res.json();
             if (res.ok) {
                 toast.success(initialData ? 'Address updated' : 'Address added');
-                onSuccess();
+                onSuccess(result?.data ?? result);
             } else {
                 toast.error(result.message || 'Something went wrong');
             }
@@ -65,14 +65,21 @@ export default function AddressForm({ initialData, onSuccess, onCancel }: Addres
     }
 
     return (
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form
+            onSubmit={(e) => {
+                // This form sits inside a dialog that is rendered under the checkout <form>; React
+                // events bubble through the portal, so without this the checkout would submit too.
+                e.stopPropagation();
+                return handleSubmit(onSubmit)(e);
+            }}
+            className="space-y-4">
             <div className="grid grid-cols-1 gap-4">
                 <div>
                     <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 block">Address Type</label>
                     <div className="flex gap-3">
                         {['HOME', 'WORK', 'OTHER'].map((type) => (
                             <label key={type} className="flex items-center gap-2 cursor-pointer">
-                                <input
+                                <input data-clarity-mask="True"
                                     type="radio"
                                     value={type}
                                     {...register('type')}
@@ -86,7 +93,7 @@ export default function AddressForm({ initialData, onSuccess, onCancel }: Addres
 
                 <div className="space-y-3">
                     <div>
-                        <input
+                        <input data-clarity-mask="True"
                             {...register('line1')}
                             placeholder="Address Line 1"
                             className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#8B1A20]"
@@ -94,7 +101,7 @@ export default function AddressForm({ initialData, onSuccess, onCancel }: Addres
                         {errors.line1 && <p className="text-[10px] text-red-500 mt-1">{errors.line1.message}</p>}
                     </div>
 
-                    <input
+                    <input data-clarity-mask="True"
                         {...register('line2')}
                         placeholder="Address Line 2 (Optional)"
                         className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#8B1A20]"
@@ -103,7 +110,7 @@ export default function AddressForm({ initialData, onSuccess, onCancel }: Addres
 
                 <div className="grid grid-cols-2 gap-4">
                     <div>
-                        <input
+                        <input data-clarity-mask="True"
                             {...register('city')}
                             placeholder="City"
                             className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#8B1A20]"
@@ -111,7 +118,7 @@ export default function AddressForm({ initialData, onSuccess, onCancel }: Addres
                         {errors.city && <p className="text-[10px] text-red-500 mt-1">{errors.city.message}</p>}
                     </div>
                     <div>
-                        <input
+                        <input data-clarity-mask="True"
                             {...register('state')}
                             placeholder="State"
                             className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#8B1A20]"
@@ -122,7 +129,7 @@ export default function AddressForm({ initialData, onSuccess, onCancel }: Addres
 
                 <div className="grid grid-cols-2 gap-4">
                     <div>
-                        <input
+                        <input data-clarity-mask="True"
                             {...register('pincode')}
                             placeholder="Pincode"
                             className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#8B1A20]"
@@ -130,7 +137,7 @@ export default function AddressForm({ initialData, onSuccess, onCancel }: Addres
                         {errors.pincode && <p className="text-[10px] text-red-500 mt-1">{errors.pincode.message}</p>}
                     </div>
                     <label className="flex items-center gap-2 cursor-pointer">
-                        <input
+                        <input data-clarity-mask="True"
                             type="checkbox"
                             {...register('isDefault')}
                             className="w-3 h-3 text-[#8B1A20] focus:ring-[#8B1A20] rounded-sm"

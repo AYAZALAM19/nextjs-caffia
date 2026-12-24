@@ -67,7 +67,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
 
             <div className="flex flex-col gap-1">
                 <label className="text-sm font-medium">Email</label>
-                <input
+                <input data-clarity-mask="True"
                     type="email"
                     {...register('email', { required: 'Email is required' })}
                     className="border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-caffia"
@@ -77,7 +77,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
 
             <div className="flex flex-col gap-1">
                 <label className="text-sm font-medium">Password</label>
-                <input
+                <input data-clarity-mask="True"
                     type="password"
                     {...register('password', { required: 'Password is required' })}
                     className="border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-caffia"

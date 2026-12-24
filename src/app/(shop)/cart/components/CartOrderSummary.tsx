@@ -7,14 +7,16 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import AddressSelector from '@/components/AddressSelector'
 import Link from 'next/link'
-import { SHIPPING_FEE } from '@/lib/shipping'
+import { useShippingFee } from '@/lib/use-shipping-fee'
+import { useLoginUi } from '@/lib/stores/loginUiStore'
 
 export default function OrderSummary() {
     const total = useCartStore((state) => state.cartData?.cartTotal || "0")
     const clearCart = useCartStore((state) => state.clearCart)
     const { status } = useSession()
     const subtotal = Number(total) || 0
-    const shipping = subtotal > 0 ? SHIPPING_FEE : 0
+    const shippingFee = useShippingFee()
+    const shipping = subtotal > 0 ? shippingFee : 0
     const isAuthenticated = status === "authenticated"
     const router = useRouter()
 
@@ -71,11 +73,6 @@ export default function OrderSummary() {
                         <p className="text-gray-600">Shipping</p>
                         <p className="font-medium text-gray-800">{`₹${shipping}`}</p>
                     </div>
-
-                    <div className="flex justify-between">
-                        <p className="text-gray-600">Tax (5%)</p>
-                        <p className="font-medium text-gray-800 line-through">₹125</p>
-                    </div>
                 </div>
 
                 {/* divider */}
@@ -103,9 +100,20 @@ export default function OrderSummary() {
                 <p className="text-[10px] md:text-[11px] text-gray-500 mb-3 md:mb-4">Including GST</p>
 
                 {/* button */}
-                    <Link href="/checkout" className='block w-full rounded-lg shadow shadow-caffia bg-caffia py-2 md:py-3 text-xs md:text-sm font-semibold text-white hover:bg-[#6D1217] transition text-center'>
-                        Proceed to Checkout
-                    </Link>
+                    {isAuthenticated ? (
+                        <Link href="/checkout" className='block w-full rounded-lg shadow shadow-caffia bg-caffia py-3 text-xs md:text-sm font-semibold text-white hover:bg-[#6D1217] transition text-center'>
+                            Proceed to Checkout
+                        </Link>
+                    ) : (
+                        // Browsing and carting need no login; payment does
+                        <button
+                            type="button"
+                            onClick={() => useLoginUi.getState().show("Please login to continue to payment. Your cart is saved.", "/checkout")}
+                            className='block w-full rounded-lg shadow shadow-caffia bg-caffia py-3 text-xs md:text-sm font-semibold text-white hover:bg-[#6D1217] transition text-center'
+                        >
+                            Login to Checkout
+                        </button>
+                    )}
 
                 {/* footer */}
                 <div className="mt-3 md:mt-4 flex flex-col items-center gap-2">

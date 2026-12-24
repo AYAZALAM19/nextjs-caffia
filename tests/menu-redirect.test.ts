@@ -9,7 +9,9 @@ const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "u
 
 describe("menu page is replaced by the shop", () => {
   it("/menu permanently redirects to /product", async () => {
-    const redirects = await (nextConfig as any).redirects();
+    // next.config.mjs is a function of the build phase (it guards `next dev`), so ask it for a production build
+    const config = typeof nextConfig === "function" ? (nextConfig as any)("phase-production-build") : nextConfig;
+    const redirects = await (config as any).redirects();
     expect(redirects).toContainEqual({ source: "/menu", destination: "/product", permanent: true });
   });
 

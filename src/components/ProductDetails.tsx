@@ -7,8 +7,7 @@ import { useState } from "react";
 import { introText } from "@/lib/product-jsonld";
 import { galleryImages } from "@/lib/product-gallery";
 import { variantImage } from "@/lib/variant-image";
-import { useSession } from "next-auth/react";
-import { toast } from "@/components/ui/sonner";
+import { useShippingFee } from "@/lib/use-shipping-fee";
 import { toItem, trackEcommerce } from "@/lib/analytics/ga4";
 import { useTrackOnce } from "@/lib/analytics/use-track-once";
 
@@ -29,7 +28,7 @@ export default function ProductDetail({ productdetails, intro }: ProductDetailsP
     variantImage(productdetails.variants[0], defaultImage)
   );
   const gallery = galleryImages(defaultImage, productdetails.images);
-  const { status } = useSession();
+  const shippingFee = useShippingFee();
 
   const addItemToCart = useCartStore((state) => state.addItemToCart);
 
@@ -163,11 +162,20 @@ export default function ProductDetail({ productdetails, intro }: ProductDetailsP
             <button
               className="bg-caffia flex-1 text-white font-semibold py-3 rounded-lg shadow-md hover:shadow-lg hover:scale-[1.01] transition-all h-12 flex items-center justify-center"
               onClick={() => {
-                if (status !== 'authenticated') {
-                  toast.error("Please login to add items to cart");
-                  return;
-                }
-                addItemToCart({ variantId: selectedVariant.id, quantity: quantity });
+                // Works without login: the cart is kept in this browser and merged at login
+                addItemToCart({
+                  variantId: selectedVariant.id,
+                  quantity: quantity,
+                  snapshot: {
+                    name: productdetails.name,
+                    slug: productdetails.slug,
+                    category: productdetails.category,
+                    imageUrl: defaultImage,
+                    weightGrams: selectedVariant.weightGrams,
+                    price: selectedVariant.price,
+                    sku: selectedVariant.sku,
+                  },
+                });
               }}
             >
               Add To Cart
@@ -180,7 +188,7 @@ export default function ProductDetail({ productdetails, intro }: ProductDetailsP
             {/* Free shipping */}
             <div className="flex items-center gap-1 lg:gap-2 whitespace-nowrap">
               <Truck className="h-8 w-h-8 text-white fill-Greytext" />
-              <span>Delivery across India</span>
+              <span>Delivery across India · Shipping ₹{shippingFee}</span>
             </div>
           </div>
         </div>

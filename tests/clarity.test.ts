@@ -50,3 +50,24 @@ describe("Microsoft Clarity", () => {
     expect(clarityScript(undefined)).toBeNull();
   });
 });
+
+describe("Clarity only records the real shop", () => {
+  it("the snippet itself refuses to run on other hosts and on our own team's browsers", () => {
+    const script = clarityScript("abc123xyz9")!;
+    expect(script).toContain("caffia.in");
+    expect(script).toContain("caffia_internal");
+    const run = (host: string, internal: string | null) => {
+      const calls: string[] = [];
+      const doc = { createElement: () => ({}), getElementsByTagName: () => [{ parentNode: { insertBefore: (el: any) => calls.push(el.src) } }] };
+      new Function("location", "localStorage", "document", "window", script.replace("(window, document,", "({}, document,"))(
+        { hostname: host }, { getItem: () => internal }, doc
+      );
+      return calls;
+    };
+    expect(run("caffia.in", null)).toHaveLength(1);
+    expect(run("www.caffia.in", null)).toHaveLength(1);
+    expect(run("localhost", null)).toHaveLength(0);
+    expect(run("admin.caffia.in", null)).toHaveLength(0);
+    expect(run("caffia.in", "1")).toHaveLength(0);
+  });
+});

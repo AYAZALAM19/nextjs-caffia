@@ -4,6 +4,16 @@ import { toast } from "@/components/ui/sonner";
 import { useLoginUi } from "@/lib/stores/loginUiStore";
 import { persist } from "zustand/middleware";
 import { itemsFromCart, trackEcommerce } from "@/lib/analytics/ga4";
+import {
+  addGuestLine,
+  clearGuestCart,
+  guestToCartData,
+  readGuestCart,
+  removeGuestLine,
+  setGuestQuantity,
+  toMergePayload,
+  type GuestSnapshot,
+} from "@/lib/guest-cart";
 
 export interface cartItem {
   id: number;
@@ -49,6 +59,8 @@ export interface cartItem {
 export interface AddItemToCart {
   variantId: number;
   quantity: number;
+  // Product details kept for a visitor who is not logged in, so the cart can show them
+  snapshot?: GuestSnapshot;
 }
 
 export interface updateItemIncart {
@@ -58,6 +70,10 @@ export interface CartStore{
   cartData: cartItem | null;
   orderPlaced: boolean;
   lastOrder: any | null;
+  // null = not known yet, false = visitor (cart lives in this browser), true = logged in
+  authenticated: boolean | null;
+  setAuthenticated: (value: boolean) => void;
+  mergeGuestCart: () => Promise<void>;
 
   //Action function
   fetchCart: () => Promise<void>;
@@ -95,10 +111,58 @@ async function checkCartResponse(response: Response, fallback: string): Promise<
   return false;
 }
 
+let merging: Promise<void> | null = null;
+
 export const useCartStore = create<CartStore>((set, get) => ({
   cartData: null,
   orderPlaced: false,
   lastOrder: null,
+  authenticated: null,
+
+  setAuthenticated: (value) => {
+    set({ authenticated: value });
+    // A visitor sees the cart saved in this browser
+    if (!value) set({ cartData: guestToCartData(readGuestCart()) });
+  },
+
+  // After login: move the browser cart into the account cart. The browser copy is deleted only after
+  // the server accepted it, and only once at a time.
+  mergeGuestCart: async () => {
+    if (merging) return merging;
+    const lines = readGuestCart();
+    if (!lines.length) return;
+    merging = (async () => {
+      try {
+        const res = await fetch("/api/cart/merge", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(toMergePayload(lines)),
+        });
+        if (res.ok) {
+          clearGuestCart();
+        } else if (res.status === 404 || res.status === 405) {
+          // The backend has no merge endpoint yet: add line by line, dropping each line once it is in
+          for (const line of lines) {
+            const add = await fetch("/api/cart", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ variantId: line.variantId, quantity: line.quantity }),
+            });
+            if (add.ok) removeGuestLine(line.variantId);
+          }
+        } else if (res.status === 401) {
+          return;
+        }
+        if (readGuestCart().length) toast.info("Some items in your cart could not be added. Please check your cart.");
+      } catch (error) {
+        console.log(error);
+      } finally {
+        merging = null;
+      }
+      await get().fetchCart();
+    })();
+    return merging;
+  },
   toastMessage: null,
   toastImage: null,
 
@@ -107,6 +171,13 @@ export const useCartStore = create<CartStore>((set, get) => ({
     toastImage: image
   }),
   fetchCart: async() => {
+    // While the browser cart is being moved into the account, the server cart is still incomplete
+    if (merging) await merging;
+    // A visitor's cart is the one saved in this browser, never a server call
+    if (get().authenticated === false) {
+      set({ cartData: guestToCartData(readGuestCart()) });
+      return;
+    }
     try{
       const response = await fetch(`/api/cart`);
       if (!response.ok) {
@@ -122,13 +193,20 @@ export const useCartStore = create<CartStore>((set, get) => ({
     }
   },
   addItemToCart: async(data: AddItemToCart) => {
+    if (get().authenticated === false && data.snapshot) {
+      addGuestLine({ variantId: data.variantId, quantity: data.quantity, ...data.snapshot });
+      set({ cartData: guestToCartData(readGuestCart()) });
+      toast.success("Added to cart");
+      trackAddToCart(get().cartData, data.variantId, data.quantity);
+      return;
+    }
     try{
       const response = await fetch(`/api/cart`,{
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ variantId: data.variantId, quantity: data.quantity }),
       })
 
       if (!(await checkCartResponse(response, "Could not add to cart. Please try again."))) return;
@@ -142,6 +220,11 @@ export const useCartStore = create<CartStore>((set, get) => ({
   },
 
   removItemFromCart: async(variantId: number) => {
+    if (get().authenticated === false) {
+      removeGuestLine(variantId);
+      set({ cartData: guestToCartData(readGuestCart()) });
+      return;
+    }
     try{
       const response = await fetch(`/api/cart/items/${variantId}`,{
         method: "DELETE",
@@ -158,6 +241,11 @@ export const useCartStore = create<CartStore>((set, get) => ({
     }
   },
   updateItemQuantity: async(variantId: number,quantity: number) =>{
+    if (get().authenticated === false) {
+      setGuestQuantity(variantId, quantity);
+      set({ cartData: guestToCartData(readGuestCart()) });
+      return;
+    }
     try{
       const before = get().cartData?.items?.find((item) => item.variantId === variantId)?.quantity;
       const response = await fetch(`/api/cart/items/${variantId}`,{

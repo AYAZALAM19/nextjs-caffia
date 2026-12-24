@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import LoginForm from "./LoginForm";
 import RegisterForm from "./RegisterForm";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useSession } from "next-auth/react";
 import { useLoginUi } from "@/lib/stores/loginUiStore";
@@ -14,14 +15,20 @@ import { cn } from "@/lib/utils";
 // The one login drawer for the whole site. Open it with useLoginUi().show(message?), or wrap a
 // button in <LoginDrawer>.
 export default function LoginDrawerHost() {
-    const { open, message, close } = useLoginUi();
+    const { open, message, redirectTo, close } = useLoginUi();
+    const router = useRouter();
     const [mode, setMode] = useState<"login" | "register">("login");
     const { status } = useSession();
     const isMobile = useIsMobile();
 
     useEffect(() => {
-        if (status === "authenticated") close();
-    }, [status, close]);
+        if (status === "authenticated" && open) {
+            // Login or sign up done: carry on to where the customer was heading (e.g. the checkout)
+            const target = useLoginUi.getState().redirectTo;
+            close();
+            if (target) router.push(target);
+        }
+    }, [status, open, close, router]);
 
     useEffect(() => {
         if (!open) setMode("login");
@@ -50,9 +57,9 @@ export default function LoginDrawerHost() {
                         </p>
                     )}
                     {mode === "login" ? (
-                        <LoginForm onSuccess={close} />
+                        <LoginForm onSuccess={() => {}} />
                     ) : (
-                        <RegisterForm />
+                        <RegisterForm onSuccess={() => {}} />
                     )}
                     <p className="mt-6 text-center text-sm text-muted-foreground">
                         {mode === "login" ? "Don't have an account?" : "Already have an account?"}{" "}

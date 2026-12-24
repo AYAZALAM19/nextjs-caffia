@@ -1,3 +1,6 @@
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
+import { checkDevApiUrl } from "./scripts/dev-api-guard.mjs";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   async redirects() {
@@ -30,4 +33,8 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+// Refuses to start `next dev` against anything but a local backend
+export default (phase) => {
+  checkDevApiUrl(process.env.NEXT_PUBLIC_API_URL, phase === PHASE_DEVELOPMENT_SERVER);
+  return nextConfig;
+};

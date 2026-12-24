@@ -55,11 +55,9 @@ function Header() {
   const pathname = usePathname()
   const { status } = useSession()
   const totalCount = useCartStore((state) => state.cartData?.totalItems) || 0
-  const fetchCart = useCartStore((state) => state.fetchCart)
 
   useEffect(() => {
     setMounted(true)
-    fetchCart()
     const handleScroll = () => setIsScrolled(window.scrollY > 20)
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)

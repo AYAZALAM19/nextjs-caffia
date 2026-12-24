@@ -14,9 +14,15 @@ import AddressForm from './AddressForm'
 
 interface AddressSelectorProps {
     onSelect: (addressId: number) => void;
+    // Shown under the heading, for example when the customer tried to pay without an address
+    error?: string | null;
+    // Changes every time the form should open and the section should scroll into view
+    openSignal?: number;
 }
 
-export default function AddressSelector({ onSelect }: AddressSelectorProps) {
+export default function AddressSelector({ onSelect, error, openSignal }: AddressSelectorProps) {
+    const sectionRef = React.useRef<HTMLDivElement>(null);
+    const [newlyAddedId, setNewlyAddedId] = useState<number | null>(null);
     const [addresses, setAddresses] = useState<Address[]>([]);
     const [loading, setLoading] = useState(true);
     const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -55,6 +61,16 @@ export default function AddressSelector({ onSelect }: AddressSelectorProps) {
         fetchAddresses();
     }, [fetchAddresses]);
 
+    useEffect(() => {
+        if (!openSignal) return;
+        sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (addresses.length === 0) {
+            setEditingAddress(undefined);
+            setIsDialogOpen(true);
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [openSignal]);
+
     const handleAddClick = () => {
         setEditingAddress(undefined);
         setIsDialogOpen(true);
@@ -66,9 +82,14 @@ export default function AddressSelector({ onSelect }: AddressSelectorProps) {
         setIsDialogOpen(true);
     };
 
-    const handleFormSuccess = () => {
+    const handleFormSuccess = async (saved?: any) => {
         setIsDialogOpen(false);
-        fetchAddresses();
+        // A newly added address becomes the selected one, so "Continue to Payment" works right away
+        if (!editingAddress && saved?.id) {
+            setSelectedId(saved.id);
+            onSelect(saved.id);
+        }
+        await fetchAddresses();
     };
 
     if (loading) {
@@ -81,7 +102,7 @@ export default function AddressSelector({ onSelect }: AddressSelectorProps) {
     }
 
     return (
-        <div className="mt-4 space-y-4">
+        <div ref={sectionRef} className="mt-4 space-y-4">
             <div className="flex items-center justify-between px-1">
                 <h4 className="text-xs font-bold text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
                     <MapPin className="w-4 h-4" />
@@ -95,6 +116,12 @@ export default function AddressSelector({ onSelect }: AddressSelectorProps) {
                     <Plus className="w-3 h-3" /> ADD NEW
                 </button>
             </div>
+
+            {error && (
+                <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
+                    {error}
+                </p>
+            )}
 
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <DialogContent className="sm:max-w-[425px]">
@@ -128,6 +155,7 @@ export default function AddressSelector({ onSelect }: AddressSelectorProps) {
                                 setSelectedId(addr.id);
                                 onSelect(addr.id);
                             }}
+                            data-clarity-mask="True"
                             className={`flex items-start text-left p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer ${
                                 selectedId === addr.id
                                     ? "border-[#8B1A20] bg-red-50/30 shadow-sm"

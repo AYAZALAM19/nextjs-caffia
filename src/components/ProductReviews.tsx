@@ -1,4 +1,5 @@
 import ReviewForm from "@/components/ReviewForm";
+import ReviewFocus from "@/components/ReviewFocus";
 import type { ReviewSummary } from "@/lib/reviews";
 
 const stars = (n: number) => "★".repeat(n) + "☆".repeat(5 - n);
@@ -31,7 +32,10 @@ export default function ProductReviews({ productId, reviews }: { productId: numb
           </ul>
         </>
       )}
-      <ReviewForm productId={productId} />
+      <div id="write-review" className="scroll-mt-24">
+        <ReviewForm productId={productId} />
+      </div>
+      <ReviewFocus />
     </section>
   );
 }

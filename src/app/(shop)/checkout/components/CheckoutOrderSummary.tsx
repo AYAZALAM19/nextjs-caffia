@@ -1,10 +1,13 @@
 import { useCartStore, type cartItem } from '@/lib/stores/cartStore'
-import { ShieldCheck, Loader2 } from 'lucide-react'
+import { ShieldCheck, Loader2, Trash2, Minus, Plus } from 'lucide-react'
 import Image from '@/components/ui/AppImage';
 
 interface CheckoutOrderSummaryProps {
   shippingCost?: number
   isSubmitting?: boolean
+  submitLabel?: string
+  // Shows the items without + / - / Remove (a saved order that is waiting for payment)
+  readOnly?: boolean
   hideButton?: boolean
   items?: any[]
   subtotal?: number
@@ -13,11 +16,15 @@ interface CheckoutOrderSummaryProps {
 export default function CheckoutOrderSummary({
   shippingCost = 0,
   isSubmitting = false,
+  submitLabel = 'Continue to Payment',
+  readOnly = false,
   hideButton = false,
   items,
   subtotal
 }: CheckoutOrderSummaryProps) {
   const storeCart = useCartStore((state) => state.cartData?.items) || []
+  const removeItem = useCartStore((state) => state.removItemFromCart)
+  const updateItemQuantity = useCartStore((state) => state.updateItemQuantity)
   const storeSubtotalStr = useCartStore((state) => state.cartData?.cartTotal) || "0"
   
   // Parse numeric subtotal from string if needed
@@ -75,6 +82,37 @@ export default function CheckoutOrderSummary({
                   <p className="text-xs text-gray-500 mt-0.5">
                     {item.variant?.weightGrams}g | {item.variant?.product?.category}
                   </p>
+                  {!hideButton && !readOnly && (
+                    <div className="mt-1.5 inline-flex items-center self-start rounded-lg border border-gray-200">
+                      <button
+                        type="button"
+                        aria-label="Decrease quantity"
+                        disabled={item.quantity <= 1}
+                        onClick={() => updateItemQuantity(item.variantId, item.quantity - 1)}
+                        className="grid h-8 w-8 place-items-center text-gray-600 disabled:opacity-30"
+                      >
+                        <Minus size={14} />
+                      </button>
+                      <span className="min-w-6 text-center text-sm font-medium">{item.quantity}</span>
+                      <button
+                        type="button"
+                        aria-label="Increase quantity"
+                        onClick={() => updateItemQuantity(item.variantId, item.quantity + 1)}
+                        className="grid h-8 w-8 place-items-center text-gray-600"
+                      >
+                        <Plus size={14} />
+                      </button>
+                    </div>
+                  )}
+                  {!hideButton && (
+                    <button
+                      type="button"
+                      onClick={() => removeItem(item.variantId)}
+                      className="mt-1 flex items-center gap-1 self-start py-1 text-xs font-medium text-red-600 hover:underline"
+                    >
+                      <Trash2 size={13} /> Remove
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -100,16 +138,12 @@ export default function CheckoutOrderSummary({
             {shippingCost === 0 ? 'FREE' : formatPrice(shippingCost)}
           </span>
         </div>
-        <div className="flex justify-between text-gray-500">
-          <span>Estimated Tax</span>
-          <span className="font-medium text-gray-900">{formatPrice(0)}</span>
-        </div>
 
         <div className="flex justify-between pt-3 border-t border-gray-100 mt-2">
           <p className="text-lg font-black text-gray-900 uppercase">Total</p>
           <div className="text-right">
             <p className="text-xl font-black text-caffia">{formatPrice(finalTotal)}</p>
-            <p className="text-[10px] text-gray-400 font-medium uppercase tracking-tighter">Including VAT</p>
+            <p className="text-[10px] text-gray-400 font-medium uppercase tracking-tighter">Inclusive of taxes</p>
           </div>
         </div>
       </div>
@@ -127,7 +161,7 @@ export default function CheckoutOrderSummary({
               Processing...
             </>
           ) : (
-            'Continue to Payment'
+            submitLabel
           )}
         </button>
       )}

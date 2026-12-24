@@ -23,12 +23,15 @@ export const SHIPPING_METHODS: ShippingMethod[] =[
 
 
 interface ShippingOptionsProps {
+  // The charge from the backend setting; the method's own price is the fallback
+  fee?: number
   selectedMethodId: string
   onSelect: (method: ShippingMethod) => void
 }
 
 
 export default function ShippingOptions({
+    fee,
     selectedMethodId,
     onSelect,
     }: ShippingOptionsProps) {
@@ -37,12 +40,13 @@ export default function ShippingOptions({
             return new Intl.NumberFormat('en-IN', {
               style: 'currency',
               currency: 'INR',
+              maximumFractionDigits: 0,
             }).format(price)
         }
   return (
-    <div className='Space-y-4'>
-        <h3 className="text-lg font-bold text-gray-900">Shipping Method</h3>
-      <div className="grid gap-4 md:grid-cols-2">
+    <div className='space-y-3'>
+        <h3 className="text-base font-bold text-gray-900">Shipping method</h3>
+      <div className="grid gap-3">
         {SHIPPING_METHODS.map((method) =>{
             const Icon = method.icon
             const isSelected = method.id === selectedMethodId
@@ -69,14 +73,14 @@ export default function ShippingOptions({
                   </span>
                 </div>
                 <span className="font-bold text-sm text-gray-900">
-                  {method.price >  0 ? formatPrice(method.price) : 'FREE'}
+                  {(fee ?? method.price) > 0 ? formatPrice(fee ?? method.price) : 'FREE'}
                 </span>
               </div>
               <p className="text-xs text-gray-500 ml-10">{method.description}</p>
               
               {/* Radio Circle Indicator */}
               <div
-                className={`absolute top-2 right-2 h-4 w-4 rounded-full border ${
+                className={`absolute bottom-3 right-3 h-4 w-4 rounded-full border ${
                   isSelected ? 'border-4 border-caffia' : 'border-gray-300'
                 }`}
               />

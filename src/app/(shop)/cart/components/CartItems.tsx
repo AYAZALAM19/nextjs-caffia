@@ -44,8 +44,10 @@ export default function CartItems() {
                             {item.variant.product.name || (item as any).title}
                         </h4>
                         <p className='text-xs text-gray-500'>
-                            {item.variant.weightGrams}
+                            {item.variant.weightGrams}g
+                            {item.variant.product.category ? ` · ${item.variant.product.category}` : ''}
                         </p>
+                        <p className='text-xs text-gray-400 mt-0.5'>₹{item.unitPrice} each</p>
                     </div>
 
                     {/* Quantity Controls and Price */}
